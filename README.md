@@ -54,3 +54,54 @@ The load generator (`internal/client`) follows YCSB: scrambled Zipfian keys
 (θ = 0.99, YCSB's exact generator), 16-byte keys, 1 KB values, workloads
 Load / A / B / C, one client process per domain.
 
+## Build and run (Windows, Go ≥ 1.22)
+
+```powershell
+go build -o bin/cdraft.exe ./cmd/cdraft
+```
+
+Print the placement decisions of the latency models:
+
+```powershell
+./bin/cdraft.exe model
+```
+
+Run every experiment (about 2.5 hours for all 7 protocols on a quiet, plugged-in machine; 3 repetitions per point, the median is reported):
+
+```powershell
+./bin/cdraft.exe bench -exp overall,dist,topo,domains,readratio,adaptive -dur 10s -reps 3 -out results
+```
+
+```powershell
+./bin/cdraft.exe bench -exp fault,crash,lincheck -dur 10s -reps 1 -out results
+```
+
+The same full-cluster crash with persistence switched off (to show what it protects against):
+
+```powershell
+./bin/cdraft.exe bench -exp crash -dur 10s -reps 1 -data none -out results_nodurable
+```
+
+Build the tables and SVG charts (`results/TABLES.md`, `results/charts/`):
+
+```powershell
+./bin/cdraft.exe report -dir results
+```
+
+Experiments: `overall` (paper Fig. 8), `dist` (Fig. 9), `topo` (Fig. 10),
+`domains` (Fig. 11), `adaptive` (paper III-E: clients move from Beijing to
+Guangzhou mid-run), `readratio` (ours), `fault` (single failures; the killed
+servers restart from disk 2 s later), `crash` (all 9 servers killed at once,
+restarted 1 s later), `lincheck` (100 hot keys, every history checked).
+Useful flags: `-protocols raft,cdraft`, `-threads 8`, `-dur 10s`, `-reps 3`,
+`-data <dir>|none`.
+
+Tests (WAL recovery incl. a torn final record; the linearizability checker):
+
+```powershell
+go test ./...
+```
+
+Each run directory under `results/` keeps the generated `cluster.json`, every
+server's log and every client's raw latency samples.
+
