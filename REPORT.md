@@ -134,3 +134,55 @@ transport and storage layers:
 * Disk: data goes to the laptop's NVMe SSD (fsync median 0.98 ms, P99 2.7 ms). We measured the HDD at
   33 ms per fsync, which is unusable for consensus.
 
+### 1.4 LeaseRaft: our improvement
+**Problem (from our proposal).** In CD-Raft every read from outside the GL's domain pays a
+cross-domain round trip, and the paper's own Fig. 8c shows that reads gain least
+(15-19%). Most real workloads are read-heavy (YCSB B: 95%, C: 100% reads).
+
+**Idea 1: read leases at Domain Leaders.** The GL grants a time-bounded *read lease* to the DL
+of selected domains. A lease holder answers reads from its own replica, with no cross-domain
+traffic. To keep reads **linearizable**, LeaseRaft adds one condition to both the commit rule and
+Fast Return: *an entry may be committed or acknowledged only when every valid lease holder
+knows about it.* A holder that knows about a pending write to *k* delays reads of *k* until
+that write is applied. Any write that a client has already seen acknowledged, or that any
+other replica has already applied, is therefore visible to every lease holder.
+
+**Idea 2: write intents.** If "knows" meant "has the entry in its log", a write from domain B
+would need the path B → GL → C → B (C a holder). Instead, the client's own DL sends a
+small **intent** (key + request id) to every holder at the same moment it forwards the write
+to the GL. The holder records the intent, blocks reads of that key, and acknowledges. So
+"knows" costs one round trip B ↔ C, run in parallel with B ↔ GL:
+
+    write latency (client in i != z) = max( 2*l_iz , max_{c in S, c != i} 2*l_ic )
+    write latency (client in z)      = max( 2*min_j l_zj , max_{c in S} 2*l_zc )
+    read latency                     = 0 if i in S or i = z, else 2*l_iz
+
+**Idea 3: joint placement.** Leases make reads cheaper and writes (a little) dearer, so
+whether they pay off depends on the workload. We extend the paper's latency model with the
+formulas above and choose the GL domain z **and** the lease set S together
+(`placement.BestPRaft`, all z and all 2^(N-1) subsets). For a write-only load the model picks
+S = ∅, so LeaseRaft *is* CD-Raft. For read-heavy loads it leases every domain. With online
+placement (1.2) the lease set follows the workload at run time.
+
+**Safety details.**
+* **Lease timing.** A holder's lease ends at `sendTime(request) + duration - 10 ms`; the GL's view
+  of it ends at `grantTime + duration`. So the GL always believes a lease lasts at least as long as
+  the holder does. A new GL waits one lease duration before committing, because old leases may
+  still be valid. The exception is a leadership transfer, which hands over the lease table.
+* **Granting.** The GL grants a lease only to a DL it has already sent its whole log to. Links are
+  FIFO, so the holder has every earlier entry before its lease starts.
+* **Intents are bounded in time.**
+  * The GL refuses to order a write announced more than 3 s ago.
+  * It counts intent acknowledgements only for 6 s.
+  * Holders forget intents after 9 s.
+  * A read blocked by an intent that never became a log entry (for example, because the GL died) is
+    forwarded to the GL after 1 s, which is always safe.
+* **Only lease holders wait on intents.** The GL orders every write itself, so any acknowledged write
+  is already in its log.
+* **No starvation.** A read waits only for the intents and entries that existed when it *arrived*,
+  so a stream of new writes cannot starve it.
+
+**Cost.** (1) Writes wait for the farthest lease holder. The model keeps leases only where
+the read savings are larger. (2) When a lease holder dies, writes stall until its lease
+expires (1 s here). Section 5 measures this.
+
