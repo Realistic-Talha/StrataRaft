@@ -501,3 +501,50 @@ Each write writes a unique value, and every operation's invocation and response 
   mechanism would cause, but it is not a full linearizability proof. The paper has a TLA+ proof for
   CD-Raft; LeaseRaft has none yet.
 
+### 5.2 Single failures, with restart from disk (proposal objective 4)
+Setup:
+* Workload A. A fault is injected 3 s into the measured window (±0.3 s, the process start offset).
+* The killed servers restart from their disks 2 s later. Mencius is the exception: its failures are
+  permanent (Section 1.5).
+* "Outage" = time with zero completed operations, median of 3 runs. It includes the clients' retry
+  timeouts: a client waits 300 ms before retrying, and every second attempt goes back to the leader it
+  knows. So it varies by up to about 0.6 s between runs.
+* "Election" = time from the kill until the new leader (for CD-Raft and LeaseRaft: the new Global Leader)
+  is elected, read from the server logs. This is the protocol's own repair time.
+* For Mencius, the "leader" is server 0 in Beijing, and the "leader's domain" is Beijing.
+
+| Failure | Raft | PigPaxos | Mencius | GeoLM | CD-Raft | LeaseRaft |
+|---|---|---|---|---|---|---|
+| a follower in the leader's domain | 0.2 s | 0 s | 0.4 s | 0 s | 0 s | 0 s |
+| the leader (Global Leader) | 0.6 s | 0.6 s | 0.5 s | 0.6 s | 1.8 s | 1.2 s |
+| ... election after the leader failure | 0.28 s | 0.40 s | - | 0.39 s | 0.88 s | 0.85 s |
+| a whole non-leader domain | 0.2 s | 0 s | 0.4 s | 0 s | **0 s** | 0.6 s (lease expiry) |
+| the leader's whole domain | 1.2 s | 0.8 s | 0.5 s | 1.2 s | 1.2 s | 0.9 s |
+| ... election after the domain failure | 0.26 s | 0.32 s | - | 0.75 s | 0.77 s | 0.88 s |
+| restarted servers: catch-up after restart | 0.05-0.1 s | 0.07-0.25 s | - | 0.04-0.3 s | 0.1-0.46 s | 0.03-0.5 s |
+
+![](results/charts/fault_gl.svg)
+![](results/charts/fault_domain.svg)
+![](results/charts/fault_gl-domain.svg)
+
+* **The single-group protocols** (Raft, PigPaxos, GeoLM) elect a new leader in 0.3-0.4 s after a
+  leader failure; clients see 0.6 s. With Pre-Vote, each failure causes one election. The exception was
+  one GeoLM run, where the new leader had to win a second time (cause not found; elections are now
+  logged).
+* **CD-Raft repairs a GL failure in two steps.** It needs a domain election (0.24 s here) and then a
+  Global Leader election, which waits for the 800 ms global timeout (0.88 s in total). So a GL failure
+  takes longer to repair. The paper does not report
+  this cost.
+* **A non-GL domain failing does not affect CD-Raft at all.** It keeps committing with the GL domain
+  plus the remaining domain.
+* **Mencius has no leader, but it does stall.**
+  * When *any* server dies, every server must wait for that server's slots. Slot execution stops until
+    the dead server is revoked: 800 ms to suspect it, then one Paxos round.
+  * So even losing a follower stalls Mencius. Afterwards it runs more slowly, because the revoked slots
+    must be filled by the revoker.
+* **LeaseRaft pays for its leases here.**
+  * Writes wait until the dead holder's lease expires. The lease is 1 s; the outage is shorter because
+    the lease was partly used.
+  * A new LeaseRaft GL also waits one lease period before committing.
+  * A shorter lease shortens both pauses, at the cost of more renewal messages.
+
