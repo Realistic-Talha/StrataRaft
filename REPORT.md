@@ -186,3 +186,52 @@ placement (1.2) the lease set follows the workload at run time.
 the read savings are larger. (2) When a lease holder dies, writes stall until its lease
 expires (1 s here). Section 5 measures this.
 
+### 1.5 The other baselines (paper Section IV-B)
+The paper names these baselines but does not say how it configured them, so each follows its own paper.
+All three keep Raft's (or Paxos') safety; what differs is who talks to whom.
+
+**PigPaxos** (Charapko et al., SIGMOD'21), `internal/node/pigpaxos.go`.
+* Raft with relay-based communication. Instead of messaging every follower, the leader packs a city's
+  AppendEntries into one message to a **relay**: a server of that city chosen at random for every message,
+  as in PigPaxos.
+* The relay hands each part to its addressee and collects the replies. Each replier still fsyncs before
+  answering. The relay returns all replies together, or whatever has arrived after 20 ms.
+* The leader processes the replies exactly as in Raft. So commit and safety are Raft's; only the message
+  pattern changes, to one cross-domain message each way per city.
+* PigPaxos targets leader throughput, not latency. The relay hop and the wait for the slowest server in
+  the city make it slightly slower than Raft, matching the paper's remark that the two perform "very
+  similarly".
+
+**Mencius** (Mao et al., OSDI'08), `internal/node/mencius.go`: a separate replica implementation.
+* **Slots.** Log slot *i* is coordinated by server *i mod 9*, so every server is a leader and clients use
+  the servers of their own city.
+* **Writes.** A server proposes a client's write in its next own slot. A majority of acceptances
+  (fsynced) chooses it.
+* **Skipping.** A server that sees a proposal for slot *k* gives up all of its own unused slots below *k*
+  (no-ops, learned at once).
+* **Execution.** Slots execute in order, so a write waits for its majority and for the farthest server's
+  skip. That is Mencius' known WAN behaviour.
+* **Failures.** A server silent for 800 ms is **revoked**: the live server with the lowest id runs Paxos
+  with a higher ballot (phase 1 and 2) on the dead server's unfinished slots, in blocks ahead of the
+  execution point.
+* **Reads.** Original Mencius orders reads in the log like writes, which makes them as slow as writes.
+  The paper's Mencius read latencies are close to Raft's, so its prototype must serve reads without a log
+  slot. We use a per-key quorum read-index:
+  1. Ask every server for the highest slot in which it accepted a write of the key.
+  2. With a majority of answers, wait until that slot has executed locally, then answer.
+
+  This is linearizable, because any completed write was accepted by a majority. It costs one round trip
+  to the nearest majority.
+* **Limitation.** A Mencius server cannot restart from disk; rejoining needs state transfer, which we did
+  not implement. So in the failure tests its failures are permanent (exercising revocation), and it is not
+  part of the full-crash test.
+
+**GeoLM** (Xu et al., INFOCOM'25): Raft whose leader is placed by a latency model (`placement.BestGeoLM`).
+* The model prices a write from city *i* at RTT(i, leader) plus the leader's quorum round trip (to the
+  nearest cities that complete a majority), and a read at RTT(i, leader).
+* It picks the city with the lowest weighted total. That is SH for the balanced mix, and BJ, SH or GZ for
+  BJ80, SH80 or GZ80.
+* GeoLM can also move the leader at run time. The paper's workloads are fixed, so the placement is
+  computed once at start (we demonstrate online migration with CD-Raft, Section 3.5).
+* As the paper notes, its writes still pay two cross-domain round trips.
+
