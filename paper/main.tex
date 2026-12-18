@@ -189,3 +189,43 @@ the paper's Mencius reads are about as fast as Raft's, reads use a linearizable 
 read-index instead of log slots. A Mencius server cannot rejoin after a crash (no state transfer).
 
 %======================================================================
+\section{LeaseRaft: Local Linearizable Reads}
+\label{sec:praft}
+In CD-Raft every read from outside the GL's domain pays a cross-domain round trip, and reads gain
+least in the paper's own results (15--19\% vs Raft). Most real workloads are read-heavy. \praft{}
+applies the quorum-lease principle~\cite{quorumleases} to CD-Raft; this section describes how.
+
+\textbf{Read leases.} The GL grants a time-bounded \emph{read lease} to the DLs of a set $S$ of
+domains. A lease holder answers reads from its own replica. To keep reads linearizable, \praft{}
+adds one condition to both the commit rule and Fast Return: \emph{an entry may be committed or
+acknowledged only when every valid lease holder knows about it.} A holder that knows of a pending
+write to $k$ delays reads of $k$ until it is applied. Hence any write a client has seen
+acknowledged, or that any replica has applied, is visible at every holder.
+
+\textbf{Write intents.} If ``knows'' meant ``has the entry'', a write from domain $B$ would take the
+path $B\to$GL$\to C\to B$. Instead, the client's DL sends a small \emph{intent} (key and request
+id) to every holder at the moment it forwards the write to the GL. The holder blocks reads of the
+key and acknowledges, so the extra cost is one round trip $B\leftrightarrow C$ in parallel with
+$B\leftrightarrow$GL. For a client in domain $i$ and GL domain $z$:
+\begin{align}
+\mathit{lat}^w_i &= \max\big(2l_{iz},\ \max_{c\in S,\,c\neq i} 2l_{ic}\big) \quad (i\neq z),\\
+\mathit{lat}^w_z &= \max\big(2\min_{j\neq z} l_{zj},\ \max_{c\in S} 2l_{zc}\big),\\
+\mathit{lat}^r_i &= 0 \ \text{if } i\in S\cup\{z\},\ \text{else } 2l_{iz}.
+\end{align}
+
+\textbf{Joint placement.} Leases make reads cheaper and writes dearer, so whether they pay off
+depends on the workload. We extend the model with (2)--(4) and choose $z$ \emph{and} $S$ together
+over all $z$ and all $2^{N-1}$ subsets. For a write-only load it picks $S=\emptyset$, so \praft{}
+\emph{is} CD-Raft. Online, the lease set follows the workload, and the GL can move a lease instead
+of moving itself; a leadership transfer hands over the lease table.
+
+\textbf{Safety details.} A holder's lease ends at the request's send time plus the duration minus
+10\,ms, while the GL's view ends at grant time plus the duration, so the GL never under-estimates a
+lease. A new GL waits one lease period (1\,s) before committing, unless it received the lease table
+in a transfer. The GL grants a lease only to a DL it has sent its whole log to; FIFO links then
+guarantee the holder has every earlier entry. Intents are bounded in time: the GL refuses to order
+a write announced more than 3\,s ago, and a read blocked by an intent that never became an entry is
+forwarded to the GL after 1\,s, which is always safe. A read waits only for intents and entries that
+existed when it arrived, so writes cannot starve it.
+
+%======================================================================
