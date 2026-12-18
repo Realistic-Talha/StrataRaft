@@ -422,3 +422,15 @@ Workload A on BJ-SH-GZ:
 * Tp = 2.4 s means a shift is noticed within one or two periods. Each transfer causes a pause of about
   0.1 s, so the 10% hysteresis matters.
 
+### 3.6 Where the reproduction differs, and why
+* **Absolute values** are a few ms below the paper's: we have no RocksDB, YCSB or gRPC overhead.
+* **Writing to disk narrows the relative gains** (3.1). The in-memory run is the closest match to the
+  paper.
+* **Mencius' read path is not described in the paper.** Ours is a linearizable per-key quorum
+  read-index (Section 1.5). That makes Mencius reads about 5 ms slower than in the paper's runs, which
+  is why CD-Raft's read gain against Mencius is larger in our results.
+* **The CD-Raft read gain is slightly smaller** (-11-13% vs -17-19% against Raft). Our CD-Raft reads wait
+  for in-flight writes to the same key, which adds to the read tail. This is needed for linearizability
+  under Fast Return (Section 1.1); the paper does not say how its prototype handles it.
+* **We did not run EPaxos (the paper's Fig. 12).**
+
