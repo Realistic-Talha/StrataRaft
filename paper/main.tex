@@ -86,3 +86,25 @@ does not report (Section~\ref{sec:correct}).
 \end{itemize}
 
 %======================================================================
+\section{Background}
+\label{sec:bg}
+\textbf{Raft}~\cite{raft} elects one leader that appends each write to its log and replicates it;
+an entry commits on a majority. Reads use ReadIndex: the leader confirms its leadership with a
+majority and waits until its commit index is applied.
+
+\textbf{CD-Raft}~\cite{cdraft} runs Raft inside each domain and a second Raft-like level among the
+DLs. A client in domain $B$ sends its write to the GL, which appends it and sends it to every DL.
+When the GL's own domain holds a majority it notifies the DLs (``GLMaj''); DL$_B$ answers the
+client once $B$ holds a majority and GLMaj covers the entry. GL election requires $N-1$ DL votes.
+The GL position $z$ minimises the model's total latency
+\begin{equation}
+L_s(z)=\sum_i W_i\,\mathit{lat}^{w}_{i}(z)+R_i\,\mathit{lat}^{r}_{i}(z),
+\end{equation}
+where $W_i,R_i$ are the write and read shares of domain $i$ and the per-request latencies are built
+from the one-way delays $l_{ij}$ (Eqs.~1--4 of~\cite{cdraft}). The paper re-evaluates the model
+every $T_p=100\times\mathrm{RTT}$.
+
+\emph{FR} is the paper's ablation: CD-Raft with Fast Return but with the GL fixed where Raft's
+leader is.
+
+%======================================================================
