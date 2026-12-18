@@ -341,3 +341,24 @@ CD-Raft's reduction against each baseline (average / P99):
 ![](results/charts/overall_write.svg)
 ![](results/charts/overall_read.svg)
 
+### 3.2 Client distribution 8-1-1 (Fig. 9)
+
+![](results/charts/dist_all.svg)
+
+| 80% of requests in | Raft | PigPaxos | Mencius | GeoLM (leader) | FR | CD-Raft (GL) | CD-Raft vs Raft |
+|---|---|---|---|---|---|---|---|
+| BJ | 24.4 | 29.6 | 43.6 | 21.7 (BJ) | 21.8 | 24.7 (BJ) | +1.4% / -19.0% (paper -9.42% / -48.44%) |
+| SH | 38.1 | 39.4 | 34.8 | 21.2 (SH) | 28.9 | **20.5** (SH) | -46.3% / -33.3% |
+| GZ | 43.7 | 45.1 | 35.3 | 22.9 (GZ) | 34.6 | **21.5** (GZ) | -50.8% / -28.4% |
+
+(average latency in ms; the last column is average / P99)
+
+* **The placement models follow the clients.** CD-Raft and GeoLM both put the leader in the busy city.
+  Mencius has no leader to misplace, but every write still waits for skips from the far cities.
+* **SH80 and GZ80.** With 80% of requests in Shanghai or Guangzhou, CD-Raft is the fastest of the paper's protocols, and
+  it beats Raft by about 50% because Raft's leader is in the wrong place.
+* **BJ80.** With 80% in Beijing, where Raft's leader already is, only Fast Return can help. FR, GeoLM and
+  CD-Raft then have the same leader placement, and their spread (21.7-24.7 ms) is within run-to-run noise.
+  In our two earlier 4-protocol runs of the same point, CD-Raft was 5% and 7% faster than Raft. The paper
+  reports a small average gain (-9.42%) here too.
+
