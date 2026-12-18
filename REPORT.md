@@ -94,3 +94,27 @@ transport and storage layers:
 * **Placement.** `internal/placement` implements Eqs. 1-4 literally (one-way latency
   l_ij = RTT/2, W_i/R_i = write/read share of domain i) and picks argmin_z L_s(z).
 
+### 1.2 Online placement (paper III-E)
+`internal/node/adaptive.go`. This only applies to CD-Raft and LeaseRaft; Raft and FR keep a fixed leader.
+* **Measuring.**
+  * Every DL pings the other DLs every 200 ms and keeps a moving average of each RTT. It reports
+    this row of the RTT matrix to the GL with every replication reply.
+  * The GL counts writes by the domain they came from (`Entry.Origin`), and reads it serves by the
+    client's domain.
+  * LeaseRaft lease holders report how many reads they served locally.
+* **Deciding.**
+  * Every **Tp = 100 × the cross-domain RTT** (2.4 s here, the paper's choice), the GL evaluates the
+    model on the measured l_ij, W_i and R_i of the last window.
+  * If another GL position is better by more than 10% (hysteresis against flapping), it migrates.
+  * LeaseRaft evaluates its joint model. If only the best lease set changed, it just changes the lease
+    set and keeps the leader.
+* **Migrating** (the Raft leadership-transfer pattern):
+  1. The GL stops ordering new writes. It holds them and grants no new leases.
+  2. It waits until the target DL has the whole log.
+  3. It sends `TimeoutNow`. The target starts a global election at once, and the old GL steps down
+     and votes for it.
+  4. The held writes are forwarded to the new GL.
+
+  In LeaseRaft, the old GL also hands over its lease table, so the new GL need not wait for old leases
+  to expire. If the transfer does not finish within 2 s, the GL stays leader.
+
