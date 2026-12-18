@@ -58,3 +58,31 @@ reproducibility
 \end{IEEEkeywords}
 
 %======================================================================
+\section{Introduction}
+Systems such as etcd, CockroachDB and TiDB replicate their state with Raft~\cite{raft}. When the
+replicas sit in distant data centres, a Raft write pays two wide-area round trips: client to
+leader, then leader to a majority. CD-Raft~\cite{cdraft} groups the servers of each site into a
+\emph{domain} with its own Domain Leader (DL); one DL acts as Global Leader (GL). A write commits
+once a majority of the GL's domain and a majority of one other domain hold it, and the
+\emph{Fast Return} rule lets the client's own DL answer, so a write costs one cross-domain round
+trip. A latency model places the GL. The paper reports 32.90\% lower average and 49.24\% lower P99
+latency than Raft on a balanced workload.
+
+The paper's prototype is not public; only its TLA+ specification is. Our course objective was to
+reproduce its results, compare against its baselines, and improve on it. This paper reports:
+\begin{itemize}
+\item A complete, durable implementation of Raft, PigPaxos~\cite{pigpaxos}, Mencius~\cite{mencius},
+GeoLM~\cite{geolm}, FR and CD-Raft in one Go code base, with crash recovery from disk and online
+leader placement (Section~\ref{sec:impl}).
+\item A reproduction of the paper's Figs.~8--11 and online placement on a WAN emulation whose
+round-trip times we recover from the paper's own figures (Sections~\ref{sec:setup}--\ref{sec:repro}).
+\item \praft{}, which adapts quorum-style read leases~\cite{quorumleases,bodega} to CD-Raft's
+hierarchy and Fast Return, and extends its latency model to choose the leader's domain and the
+lease set jointly (Sections~\ref{sec:praft} and~\ref{sec:praft-eval}). Local linearizable reads
+through leases are not new (Section~\ref{sec:related}); the integration and the joint placement
+are what we contribute.
+\item Failure, crash-recovery and linearizability experiments for all protocols, which the paper
+does not report (Section~\ref{sec:correct}).
+\end{itemize}
+
+%======================================================================
