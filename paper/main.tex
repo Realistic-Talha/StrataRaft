@@ -1,0 +1,60 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\newcommand{\praft}{LeaseRaft}
+\newcommand{\best}[1]{\textbf{#1}}
+\renewcommand{\arraystretch}{1.1}
+
+\begin{document}
+
+\title{Reproducing CD-Raft Against Five Baselines,\\
+and LeaseRaft: Local Linearizable Reads\\ for Cross-Domain Consensus}
+
+\author{
+\IEEEauthorblockN{Muhammad Talha Rana (231632)}
+\IEEEauthorblockA{Department of Computer Science\\Air University, Islamabad, Pakistan}
+\and
+\IEEEauthorblockN{Saif Ur-Rehman (231575)}
+\IEEEauthorblockA{Department of Computer Science\\Air University, Islamabad, Pakistan}
+\and
+\IEEEauthorblockN{Abdullah Khan (231650)}
+\IEEEauthorblockA{Department of Computer Science\\Air University, Islamabad, Pakistan}
+}
+
+\maketitle
+
+\begin{abstract}
+CD-Raft (Wang et al., 2026) lowers the latency of consensus across distant sites with two-level
+leadership, a Fast Return rule that answers a write after one cross-domain round trip, and a
+latency model that places the Global Leader. We reproduce the paper's evaluation with a complete, durable implementation of CD-Raft and all of
+its baselines (Raft, PigPaxos, Mencius, GeoLM, FR) on a wide-area emulation calibrated from the
+paper's own results. In
+memory, CD-Raft lowers the average latency of a balanced workload by 28--37\% and the P99 by
+40--50\% against the four baselines, matching the paper's 25--33\% and 42--52\%. With fsync on every
+server the gaps narrow but the ranking holds. We then present \praft{}, which brings quorum-style
+read leases~\cite{quorumleases} into CD-Raft's two-level, Fast-Return design: leased Domain Leaders
+serve linearizable reads locally, write intents sent by the client's own Domain Leader keep the
+extra write cost to one parallel round trip, and CD-Raft's latency model is extended to choose the
+leader's domain and the lease set together. \praft{} has the lowest average latency of all seven protocols on every YCSB workload: 17\%, 81\% and 95\%
+below CD-Raft on workloads A, B and C, with 2.3$\times$ the read-only throughput. A linearizability
+checker found no violation in 667,993 operations, including leader, domain and full-cluster
+failures.
+\end{abstract}
+
+\begin{IEEEkeywords}
+distributed consensus, Raft, geo-replication, cross-domain, read leases, linearizability,
+reproducibility
+\end{IEEEkeywords}
+
+%======================================================================
