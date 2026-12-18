@@ -563,3 +563,18 @@ Pre-Vote~\cite{raftthesis}; split votes from a stale leader hint; and an index u
 log truncation.
 
 %======================================================================
+\section{Discussion and Limitations}
+Absolute latencies are a few milliseconds below the paper's, as we have no RocksDB, YCSB or gRPC
+overhead. The paper does not describe its Mencius read path; ours needs a majority round trip,
+which makes CD-Raft's read gain against Mencius larger than reported. CD-Raft's read gain against
+Raft is smaller than the paper's (11--13\% vs.\ 17--19\%) because our CD-Raft reads wait for
+in-flight writes to the same key, which linearizability under Fast Return requires. We did not run
+EPaxos (the paper's Fig.~12). The network is emulated on one laptop, so host activity adds noise,
+visible in two points of Tables~\ref{tab:dist}--\ref{tab:topo}. Mencius cannot restart a server from
+disk, GeoLM's placement is computed once, and there is no log compaction or membership change. The measured
+outages include the test client's retry timeouts. Finally, \praft{} is compared only with CD-Raft
+and the paper's baselines, not with quorum leases~\cite{quorumleases} or Bodega~\cite{bodega}, and
+it has no machine-checked proof; both are needed before its benefit over those designs can be
+claimed.
+
+%======================================================================
