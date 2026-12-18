@@ -144,3 +144,48 @@ lease instead of the leader when the workload shifts. We have not compared \praf
 with quorum leases or Bodega.
 
 %======================================================================
+\section{Implementation}
+\label{sec:impl}
+Every server and client is a separate OS process communicating over TCP (Go \texttt{gob}). Each
+protocol runs on 9 servers, three per city.
+
+\subsection{CD-Raft}
+We follow Section~III of~\cite{cdraft}: in-domain Raft with check-quorum and Pre-Vote~\cite{raftthesis}, a global level among DLs,
+the two-domain commit rule, Fast Return, and GL election with $N-1$ votes, after which the new GL
+commits a no-op. Reads are served by the GL. The paper sets a read's index to the GL's in-domain
+commit index; we apply the same rule per key, so a read of key $k$ waits only for the newest log
+entry for $k$. Because Fast Return can acknowledge a write before the GL commits it, this wait is
+needed for linearizability. The placement package implements Eqs.~1--4 literally.
+
+\textbf{Online placement.} Every DL pings the other DLs every 200\,ms and reports a moving average
+of its RTT row to the GL, which also counts writes and reads by origin domain. Every $T_p$
+(2.4\,s here) the GL evaluates the model and migrates if another position is better by more than
+10\%. Migration follows Raft's leadership transfer: the GL holds new writes, waits until the target
+DL has its whole log, sends \texttt{TimeoutNow}, steps down, and forwards the held writes.
+
+\subsection{Durability}
+Each server keeps a write-ahead log of CRC-checked entry and truncation records; a torn tail is
+cut off on recovery. Terms and votes live in a separate file replaced atomically (write, fsync,
+rename). With group commit, a server processes up to 128 messages, appends, fsyncs once, and only
+then releases messages that promise something about its disk: acknowledgements, votes and client
+replies. As the Raft thesis allows, a leader sends new entries before its own fsync but counts
+itself in a majority only up to its durable index. On the laptop's NVMe SSD an fsync takes
+0.98\,ms (median), 2.7\,ms (P99).
+
+\subsection{Baselines}
+\textbf{GeoLM} is Raft with its leader in the city that minimises a Raft latency model: a write
+from city $i$ costs $\mathrm{RTT}(i,z)$ plus the leader's round trip to its nearest majority, a read
+costs $\mathrm{RTT}(i,z)$. GeoLM can move the leader online; since the paper's workloads are fixed,
+we place it once at start.
+
+\textbf{PigPaxos} is Raft in which the leader packs a city's AppendEntries into one message to a
+relay chosen at random per message. The relay forwards the parts, collects the replies (each sent
+after the replier's fsync) and returns them together, or what has arrived after 20\,ms. Commit and
+safety are Raft's.
+
+\textbf{Mencius} is a separate replica: slot $k$ belongs to server $k \bmod 9$, idle servers skip
+their slots, slots execute in order, and a server silent for 800\,ms is revoked with Paxos. Since
+the paper's Mencius reads are about as fast as Raft's, reads use a linearizable per-key quorum
+read-index instead of log slots. A Mencius server cannot rejoin after a crash (no state transfer).
+
+%======================================================================
