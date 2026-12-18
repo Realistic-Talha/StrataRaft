@@ -435,3 +435,25 @@ transfers leadership (an 88\,ms handover) about 1.5\,s after the shift, and retu
 that costs no leader change and that only the extended model can make.
 
 %======================================================================
+\section{LeaseRaft Evaluation}
+\label{sec:praft-eval}
+
+\praft{} has the lowest average latency of all seven protocols on every YCSB workload
+(Table~\ref{tab:overall}). Against CD-Raft it is 6\% faster on Load, 17\% on A, 81\% on B and 95\%
+on C, and its read-only throughput is 29,712 vs.\ 13,002\,op/s (2.3$\times$). In memory the
+reductions are 18\%, 85\% and 95\% on A, B and C. It is also faster than CD-Raft in every other
+mixed configuration: by 11--21\% across topologies (42\% on SH-GZ-GY), 17--20\% across domain
+counts, and 7--19\% across the 8-1-1 distributions (Tables~\ref{tab:dist}--\ref{tab:topo}).
+
+\textbf{When leases pay off.} A sweep of the read share from 0\% to 100\% shows the joint
+model at work. At 0\% and 25\% reads it grants no lease and \praft{} equals CD-Raft within noise.
+From 50\% reads it leases SH and GZ and moves the GL to BJ; the average then falls by 20\%, 46\%,
+71\%, 81\%, 92\% and 96\% relative to CD-Raft at 50, 75, 90, 95, 99 and 100\% reads.
+
+\textbf{The cost: tail latency.} With leases, a write must also reach the farthest holder, so
+\praft{}'s write latency is about 40\,ms against CD-Raft's 32\,ms, and on mixed workloads its P99
+(a write) is about 30\% above CD-Raft's, though still 20--30\% below Raft's. The model minimises
+the paper's objective, the total latency $L_s$, which is why it accepts this; a tail-aware
+objective could grant fewer leases.
+
+%======================================================================
