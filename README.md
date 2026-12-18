@@ -105,3 +105,16 @@ go test ./...
 Each run directory under `results/` keeps the generated `cluster.json`, every
 server's log and every client's raw latency samples.
 
+## Layout
+
+```
+cmd/cdraft/            CLI: node | client | bench | model | report | lincheck
+internal/node/         the replicas: node.go (Raft, GeoLM, FR, CD-Raft, LeaseRaft), pigpaxos.go,
+                       mencius.go, adaptive.go (online placement)
+internal/storage/      write-ahead log + hard state, crash recovery
+internal/transport/    TCP + emulated WAN delays
+internal/placement/    latency models (paper Eqs. 1-4, and the LeaseRaft extension)
+internal/client/       YCSB-style closed-loop load generator
+internal/bench/        orchestrator: processes, faults, aggregation, experiment definitions
+internal/config/       cluster description shared by all processes
+```
