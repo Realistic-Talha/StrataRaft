@@ -249,3 +249,27 @@ All three keep Raft's (or Paxos') safety; what differs is who talks to whom.
 | Averaging | equal ops per client | each site's samples weighted by its client share (equal, or 8:1:1) |
 | Repetitions | not stated | 3 per point, the median is reported |
 
+### 2.1 Calibrating the network from the paper
+The paper does not publish its inter-city RTTs, so we recovered them from its own Raft
+results. Raft's leader is in Beijing, so a Raft read from city X costs ≈ RTT(X, BJ) + a fixed
+overhead *b*. Fig. 9c gives Raft's read latency with 80% of the requests in one city:
+SH80 ≈ 26 ms, BJ80 ≈ 9 ms, GZ80 ≈ 32 ms:
+
+    0.8 r_SH + 0.1 r_GZ + b = 26
+    0.1 r_SH + 0.1 r_GZ + b =  9     =>  r_SH ≈ 24 ms, r_GZ ≈ 33 ms, b ≈ 3 ms
+    0.1 r_SH + 0.8 r_GZ + b = 32
+
+These values check out against the paper's other figures:
+* Fig. 8c: predicted Raft read 22.4 ms, paper ≈ 22 ms.
+* Fig. 9b (Raft write): consistent with the same RTTs, with a write overhead of ≈ 7 ms.
+* FR's write latency (≈ 34 ms) and CD-Raft's (≈ 29 ms, GL in SH) give RTT(SH, GZ) ≈ 21-27 ms, so we
+  use 24 ms.
+* Figs. 10 and 11 give Guiyang: BJ-GY ≈ 34, SH-GY ≈ 28, GZ-GY ≈ 18 ms.
+
+| RTT (ms) | BJ | SH | GZ | GY |
+|---|---|---|---|---|
+| **BJ** | 0.5 | 24 | 33 | 34 |
+| **SH** | 24 | 0.5 | 24 | 28 |
+| **GZ** | 33 | 24 | 0.5 | 18 |
+| **GY** | 34 | 28 | 18 | 0.5 |
+
