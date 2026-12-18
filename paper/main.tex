@@ -578,3 +578,53 @@ it has no machine-checked proof; both are needed before its benefit over those d
 claimed.
 
 %======================================================================
+\section{Conclusion}
+CD-Raft's main claims reproduce against all of its baselines: in memory, its balanced-workload
+latency is 28--37\% lower on average and 40--50\% lower at P99 than Raft, PigPaxos, Mencius and
+GeoLM, matching the paper, and the ranking survives fsync on every server. Most of the gain comes
+from Fast Return, its advantage grows with the number of domains, a non-leader domain can fail
+without an outage, and online placement follows a moving workload with one 88\,ms handover.
+\praft{} brings quorum-style read leases into CD-Raft, turning its cross-domain reads into local,
+linearizable ones, and lets the placement model decide where leases pay off, giving the lowest average latency of all seven protocols, up to
+95\% below CD-Raft, at the price of a higher write tail and a pause of up to one lease period after
+a holder or GL failure. Durability is not optional: without the write-ahead log every protocol
+loses acknowledged writes in a full crash; with it, all histories were linearizable.
+
+\begin{thebibliography}{99}
+\bibitem{cdraft} Y.~Wang, Z.~Cheng, Y.~Dong, and Z.~Xu, ``CD-Raft: Reducing the latency of
+distributed consensus in cross-domain sites,'' arXiv:2603.10555, 2026.
+\bibitem{raft} D.~Ongaro and J.~Ousterhout, ``In search of an understandable consensus
+algorithm,'' in \emph{Proc. USENIX ATC}, 2014, pp.~305--319.
+\bibitem{raftthesis} D.~Ongaro, ``Consensus: Bridging theory and practice,'' Ph.D. dissertation,
+Stanford University, 2014.
+\bibitem{pigpaxos} A.~Charapko, A.~Ailijiang, and M.~Demirbas, ``PigPaxos: Devouring the
+communication bottlenecks in distributed consensus,'' in \emph{Proc. ACM SIGMOD}, 2021,
+pp.~235--247.
+\bibitem{mencius} Y.~Mao, F.~P.~Junqueira, and K.~Marzullo, ``Mencius: Building efficient
+replicated state machines for WANs,'' in \emph{Proc. USENIX OSDI}, 2008, pp.~369--384.
+\bibitem{geolm} D.~Xu, D.~Zhang, T.~Li \emph{et al.}, ``GeoLM: Performance-oriented leader
+management for geo-distributed consensus protocol,'' in \emph{Proc. IEEE INFOCOM}, 2025.
+\bibitem{praftdasfaa} Y.~Wang \emph{et al.}, ``P-Raft: Distributed consensus with predictive
+optimization under cross-domain sites,'' in \emph{Proc. DASFAA}, 2026, pp.~613--628.
+\bibitem{epaxos} I.~Moraru, D.~G.~Andersen, and M.~Kaminsky, ``There is more consensus in
+egalitarian parliaments,'' in \emph{Proc. ACM SOSP}, 2013, pp.~358--372.
+\bibitem{leases} C.~Gray and D.~Cheriton, ``Leases: An efficient fault-tolerant mechanism for
+distributed file cache consistency,'' in \emph{Proc. ACM SOSP}, 1989, pp.~202--210.
+\bibitem{quorumleases} I.~Moraru, D.~G.~Andersen, and M.~Kaminsky, ``Paxos quorum leases: Fast
+reads without sacrificing writes,'' in \emph{Proc. ACM SoCC}, 2014.
+\bibitem{bodega} G.~Hu, A.~C.~Arpaci-Dusseau, and R.~H.~Arpaci-Dusseau, ``Bodega: Localized
+linearizable reads at anywhere anytime via roster leases,'' in \emph{Proc. USENIX OSDI}, 2026.
+\bibitem{hermes} A.~Katsarakis, V.~Gavrielatos, M.~R.~S.~Katebzadeh, A.~Joshi, A.~Dragojevi\'{c},
+B.~Grot, and V.~Nagarajan, ``Hermes: A fast, fault-tolerant and linearizable replication
+protocol,'' in \emph{Proc. ACM ASPLOS}, 2020, pp.~201--217.
+\bibitem{leaseguard} A.~J.~J.~Davis, M.~Demirbas, and L.~Deng, ``LeaseGuard: Raft leases done
+right,'' arXiv:2512.15659, 2025.
+\bibitem{quorumreads} A.~Charapko, A.~Ailijiang, and M.~Demirbas, ``Linearizable quorum reads in
+Paxos,'' in \emph{Proc. USENIX HotStorage}, 2019.
+\bibitem{asymreads} M.~Thiessen, G.~Khazma, S.~Toueg, and E.~de~Lara, ``Asymmetric linearizable
+local reads,'' \emph{Proc. VLDB Endow.}, vol.~18, no.~8, pp.~2427--2439, 2025.
+\bibitem{ycsb} B.~F.~Cooper, A.~Silberstein, E.~Tam, R.~Ramakrishnan, and R.~Sears,
+``Benchmarking cloud serving systems with YCSB,'' in \emph{Proc. ACM SoCC}, 2010, pp.~143--154.
+\end{thebibliography}
+
+\end{document}
