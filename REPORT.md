@@ -473,3 +473,5 @@ configuration:
 * 2/3/4 domains: -20%, -18%, -17%;
 * the 8-1-1 distributions: -7% to -19%.
 
+## 5. Correctness, failures and recovery
+
