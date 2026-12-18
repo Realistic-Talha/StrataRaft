@@ -434,3 +434,42 @@ Workload A on BJ-SH-GZ:
   under Fast Return (Section 1.1); the paper does not say how its prototype handles it.
 * **We did not run EPaxos (the paper's Fig. 12).**
 
+## 4. Comparison: Raft vs CD-Raft vs LeaseRaft (and the other baselines)
+
+![](results/charts/readratio_avg.svg)
+
+| Workload (BJ-SH-GZ, fsync) | Raft avg / P99 | CD-Raft avg / P99 | **LeaseRaft avg / P99** | LeaseRaft vs Raft | LeaseRaft vs CD-Raft | throughput Raft / CD / P (ops/s) |
+|---|---|---|---|---|---|---|
+| Load (0% read) | 49.1 / 68.4 | 37.3 / 51.5 | 35.0 / 48.4 | -28.9% / -29.3% | -6.2% / -6.1% | 546 / 646 / 689 |
+| A (50% read) | 34.8 / 66.3 | 25.4 / 40.4 | **21.2** / 52.7 | -39.0% / -20.5% | **-16.6%** / +30.5% | 900 / 1009 / 1144 |
+| B (95% read) | 21.4 / 60.5 | 17.7 / 33.7 | **3.4** / 42.8 | -84.3% / -29.2% | **-81.0%** / +27.2% | 4900 / 4500 / 7192 |
+| C (100% read) | 19.6 / 34.6 | 16.6 / 25.8 | **0.8 / 2.2** | -95.9% / -93.8% | **-95.2% / -91.6%** | 12342 / 13002 / **29712** |
+
+* **LeaseRaft has the lowest average latency of all seven protocols on every workload of Fig. 8.** On A, B
+  and C it is well ahead of every one of the paper's baselines.
+* **In memory** the picture is the same: LeaseRaft vs CD-Raft is -17.8% on A, -84.8% on B and -95.2% on C.
+
+**The joint placement model at work.** The read-ratio sweep shows when leases are granted:
+* At 0% and 25% reads the model grants **no** leases, and LeaseRaft equals CD-Raft (within 2-6%, i.e. noise).
+* From 50% reads it leases SH and GZ and moves the GL to BJ. Average latency vs CD-Raft then falls by:
+
+  | Reads | 50% | 75% | 90% | 95% | 99% | 100% |
+  |---|---|---|---|---|---|---|
+  | LeaseRaft vs CD-Raft, avg | -20% | -46% | -71% | -81% | -92% | -96% |
+
+![](results/charts/readratio_p99.svg)
+
+**The honest trade-off: tail latency.**
+* With leases, a write must also reach the farthest lease holder. So LeaseRaft's *write* latency is about
+  40 ms, against CD-Raft's 32 ms.
+* For mixed workloads the overall P99 (which is a write) is therefore about 30% above CD-Raft's.
+* The model minimises the paper's objective, total latency L_s, which is why it accepts this. A
+  deployment that cares more about P99 than the average could bias the model towards fewer leases.
+* LeaseRaft's P99 is still 20-30% below Raft's on A and B.
+
+**Other configurations.** LeaseRaft also has a lower average latency than CD-Raft in every other mixed
+configuration:
+* topologies: -11% to -21%, and -42% on SH-GZ-GY, where this run's CD-Raft point was noisy;
+* 2/3/4 domains: -20%, -18%, -17%;
+* the 8-1-1 distributions: -7% to -19%.
+
