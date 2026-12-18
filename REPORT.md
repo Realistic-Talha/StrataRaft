@@ -623,3 +623,13 @@ Building durability and online placement exposed several bugs, all fixed:
 5. **Durability is not optional.** Without the write-ahead log, a full crash loses acknowledged writes
    in every protocol. With it, every protocol recovers with zero violations.
 
+### Limitations / future work
+* The network is emulated on one laptop. Host activity adds noise (mitigated by 3 repetitions and the
+  median, but visible in two points of Figs. 9-10). One overnight run had to be discarded and repeated
+  because the machine was disturbed during it.
+* There is no TLA+ model for LeaseRaft. Its correctness rests on the argument in 1.4 and the checker in 5.1.
+* Mencius cannot restart a server from disk (no state transfer).
+* GeoLM's leader placement is computed once at start, not re-evaluated online.
+* No cluster membership changes or log compaction (snapshots). The log grows for the length of a run.
+* A tail-aware objective for the placement model (for example, minimising P99) would let LeaseRaft avoid
+  its tail cost on mixed workloads.
