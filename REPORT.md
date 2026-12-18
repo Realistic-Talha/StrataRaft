@@ -548,3 +548,23 @@ Setup:
   * A new LeaseRaft GL also waits one lease period before committing.
   * A shorter lease shortens both pauses, at the cost of more renewal messages.
 
+### 5.3 Full-cluster crash
+All 9 servers are killed at once (workload A, 1,000 keys) and restarted 1 s later from their disks.
+
+| Protocol | log replay per server | until the cluster commits again (after restart) | total outage | violations |
+|---|---|---|---|---|
+| Raft | 9-32 ms | 0.5 s | 1.5 s | 0 |
+| PigPaxos | 16-29 ms | 0.6 s | 1.5 s | 0 |
+| GeoLM | 19-49 ms | 0.5-0.6 s | 1.5 s | 0 |
+| FR | 29-134 ms | 1.7-1.8 s | 2.6 s | 0 |
+| CD-Raft | 25-62 ms | 1.4 s | 2.2 s | 0 |
+| LeaseRaft | 46-97 ms | 2.2-2.4 s | 3.2 s | 0 |
+| any protocol, **persistence off** | - | - | - | **806-949 stale reads** |
+
+* **The single-group protocols recover fastest.** They need one election.
+* **CD-Raft and FR need two.** First every domain elects a DL, then the DLs elect a GL (which needs N-1
+  of them).
+* **LeaseRaft's new GL must also wait one lease period**, because before the crash leases were valid that
+  it cannot know about.
+* **Mencius is not included** (no restart from disk; Section 1.5).
+
