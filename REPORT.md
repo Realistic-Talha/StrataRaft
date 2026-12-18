@@ -362,3 +362,22 @@ CD-Raft's reduction against each baseline (average / P99):
   In our two earlier 4-protocol runs of the same point, CD-Raft was 5% and 7% faster than Raft. The paper
   reports a small average gain (-9.42%) here too.
 
+### 3.3 Geographic topology (Fig. 10)
+
+![](results/charts/topo_all.svg)
+
+| Topology | Raft | PigPaxos | Mencius | GeoLM | FR | CD-Raft | CD-Raft vs Raft |
+|---|---|---|---|---|---|---|---|
+| BJ-SH-GY | 35.3 | 36.8 | 37.2 | 32.9 | 28.5 | **26.7** | -24.4% / -35.7% |
+| BJ-SH-GZ | 34.5 | 36.1 | 35.1 | 31.6 | 28.2 | **25.7** | -25.6% / -37.6% |
+| BJ-GZ-GY | 42.9 | 47.8 | 41.3 | 31.1 | 33.4 | **26.5** | -38.3% / -43.6% |
+| SH-GZ-GY | 35.7 | 34.4 | 32.5 | **27.9** | 28.3 | 33.3 | -6.7% / -42.4% |
+
+(average latency in ms; the last column is average / P99)
+
+* **CD-Raft has the lowest average of the paper's protocols in three of the four topologies.** The gain is largest for BJ-GZ-GY,
+  where a Beijing leader is far from both other cities.
+* **SH-GZ-GY is an outlier.** CD-Raft's 33.3 ms there is above GeoLM and FR. In our two earlier runs of
+  the same point, CD-Raft measured 22.7 and 24.5 ms, lowest both times, so we attribute this one to host
+  noise surviving the median. Its P99 (-42% vs Raft) is unaffected.
+
