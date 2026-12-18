@@ -1,0 +1,17 @@
+# build output
+bin/
+*.exe
+
+# benchmark logs
+*.log
+
+# raw per-run data (WAL logs, client histories); regenerate with `cdraft bench`.
+# Summaries (*.json, TABLES.md) and charts are kept.
+results*/*/
+!results*/charts/
+!results*/charts_paper/
+
+# LaTeX build files
+paper/*.aux
+paper/*.log
+paper/*.out
