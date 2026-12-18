@@ -1,0 +1,1803 @@
+[
+ {
+  "exp": "overall",
+  "label": "Load",
+  "protocol": "raft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0,
+  "insert": true,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 4071,
+   "avg": 45.28,
+   "p50": 50.19,
+   "p99": 62.76
+  },
+  "read": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "write": {
+   "n": 4071,
+   "avg": 45.28,
+   "p50": 50.19,
+   "p99": 62.76
+  },
+  "per_site": [
+   {
+    "n": 3090,
+    "avg": 25.92,
+    "p50": 25.65,
+    "p99": 30.76
+   },
+   {
+    "n": 1592,
+    "avg": 50.52,
+    "p50": 50.21,
+    "p99": 56.35
+   },
+   {
+    "n": 1357,
+    "avg": 59.37,
+    "p50": 59.08,
+    "p99": 65.26
+   }
+  ],
+  "throughput": 603.9,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "Load",
+  "protocol": "pigpaxos",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0,
+  "insert": true,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 3723,
+   "avg": 50.11,
+   "p50": 53.14,
+   "p99": 78.94
+  },
+  "read": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "write": {
+   "n": 3723,
+   "avg": 50.11,
+   "p50": 53.14,
+   "p99": 78.94
+  },
+  "per_site": [
+   {
+    "n": 2653,
+    "avg": 30.28,
+    "p50": 27.91,
+    "p99": 49.55
+   },
+   {
+    "n": 1451,
+    "avg": 55.42,
+    "p50": 53.19,
+    "p99": 75.61
+   },
+   {
+    "n": 1241,
+    "avg": 64.81,
+    "p50": 62.71,
+    "p99": 84.44
+   }
+  ],
+  "throughput": 535,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "Load",
+  "protocol": "mencius",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0,
+  "insert": true,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 5589,
+   "avg": 41.73,
+   "p50": 42.36,
+   "p99": 59.67
+  },
+  "read": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "write": {
+   "n": 5589,
+   "avg": 41.73,
+   "p50": 42.36,
+   "p99": 59.67
+  },
+  "per_site": [
+   {
+    "n": 1863,
+    "avg": 43.19,
+    "p50": 43.5,
+    "p99": 61.13
+   },
+   {
+    "n": 1942,
+    "avg": 41.34,
+    "p50": 42.74,
+    "p99": 52.96
+   },
+   {
+    "n": 1958,
+    "avg": 41.04,
+    "p50": 40.79,
+    "p99": 59.26
+   }
+  ],
+  "throughput": 577.3,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "Load",
+  "protocol": "geolm",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0,
+  "insert": true,
+  "adaptive": true,
+  "gl_site": "SH",
+  "lease_sites": null,
+  "all": {
+   "n": 4749,
+   "avg": 42.61,
+   "p50": 49.32,
+   "p99": 60.41
+  },
+  "read": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "write": {
+   "n": 4749,
+   "avg": 42.61,
+   "p50": 49.32,
+   "p99": 60.41
+  },
+  "per_site": [
+   {
+    "n": 1583,
+    "avg": 50.8,
+    "p50": 50.18,
+    "p99": 63.75
+   },
+   {
+    "n": 3061,
+    "avg": 26.2,
+    "p50": 25.55,
+    "p99": 34.19
+   },
+   {
+    "n": 1585,
+    "avg": 50.83,
+    "p50": 50.2,
+    "p99": 61.74
+   }
+  ],
+  "throughput": 622.9,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "Load",
+  "protocol": "fr",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0,
+  "insert": true,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 6732,
+   "avg": 29.8,
+   "p50": 27.36,
+   "p99": 40.33
+  },
+  "read": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "write": {
+   "n": 6732,
+   "avg": 29.8,
+   "p50": 27.36,
+   "p99": 40.33
+  },
+  "per_site": [
+   {
+    "n": 2983,
+    "avg": 26.89,
+    "p50": 26.52,
+    "p99": 33.37
+   },
+   {
+    "n": 2997,
+    "avg": 26.76,
+    "p50": 26.39,
+    "p99": 33.43
+   },
+   {
+    "n": 2244,
+    "avg": 35.78,
+    "p50": 35.43,
+    "p99": 43
+   }
+  ],
+  "throughput": 822.5,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "Load",
+  "protocol": "cdraft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0,
+  "insert": true,
+  "adaptive": true,
+  "gl_site": "SH",
+  "lease_sites": null,
+  "all": {
+   "n": 8628,
+   "avg": 27.64,
+   "p50": 27.12,
+   "p99": 36.18
+  },
+  "read": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "write": {
+   "n": 8628,
+   "avg": 27.64,
+   "p50": 27.12,
+   "p99": 36.18
+  },
+  "per_site": [
+   {
+    "n": 2876,
+    "avg": 27.87,
+    "p50": 27.34,
+    "p99": 37.55
+   },
+   {
+    "n": 2988,
+    "avg": 26.84,
+    "p50": 26.54,
+    "p99": 32.35
+   },
+   {
+    "n": 2935,
+    "avg": 27.32,
+    "p50": 26.96,
+    "p99": 33.18
+   }
+  ],
+  "throughput": 870.3,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "Load",
+  "protocol": "praft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0,
+  "insert": true,
+  "adaptive": true,
+  "gl_site": "SH",
+  "lease_sites": null,
+  "all": {
+   "n": 8625,
+   "avg": 27.56,
+   "p50": 27.27,
+   "p99": 34.01
+  },
+  "read": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "write": {
+   "n": 8625,
+   "avg": 27.56,
+   "p50": 27.27,
+   "p99": 34.01
+  },
+  "per_site": [
+   {
+    "n": 2875,
+    "avg": 27.94,
+    "p50": 27.67,
+    "p99": 34.17
+   },
+   {
+    "n": 2991,
+    "avg": 26.84,
+    "p50": 26.54,
+    "p99": 32.07
+   },
+   {
+    "n": 2876,
+    "avg": 27.91,
+    "p50": 27.6,
+    "p99": 34.61
+   }
+  ],
+  "throughput": 874.2,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "A",
+  "protocol": "raft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.5,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 5199,
+   "avg": 32.06,
+   "p50": 32.5,
+   "p99": 60.62
+  },
+  "read": {
+   "n": 2550,
+   "avg": 19.71,
+   "p50": 24.69,
+   "p99": 35.59
+  },
+  "write": {
+   "n": 2637,
+   "avg": 44.53,
+   "p50": 49.52,
+   "p99": 61.19
+  },
+  "per_site": [
+   {
+    "n": 6210,
+    "avg": 12.9,
+    "p50": 23.76,
+    "p99": 27.67
+   },
+   {
+    "n": 2151,
+    "avg": 37.31,
+    "p50": 47.71,
+    "p99": 52.83
+   },
+   {
+    "n": 1733,
+    "avg": 46.41,
+    "p50": 56.89,
+    "p99": 61.6
+   }
+  ],
+  "throughput": 1013.1,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "A",
+  "protocol": "pigpaxos",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.5,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 5004,
+   "avg": 34.55,
+   "p50": 33.43,
+   "p99": 72.01
+  },
+  "read": {
+   "n": 2484,
+   "avg": 20.06,
+   "p50": 25.02,
+   "p99": 37.06
+  },
+  "write": {
+   "n": 2460,
+   "avg": 48.89,
+   "p50": 52.44,
+   "p99": 73.54
+  },
+  "per_site": [
+   {
+    "n": 5185,
+    "avg": 15.47,
+    "p50": 24.71,
+    "p99": 42.59
+   },
+   {
+    "n": 2029,
+    "avg": 39.65,
+    "p50": 47.91,
+    "p99": 66.2
+   },
+   {
+    "n": 1668,
+    "avg": 48.22,
+    "p50": 38.99,
+    "p99": 74.64
+   }
+  ],
+  "throughput": 886.3,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "A",
+  "protocol": "mencius",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.5,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 6768,
+   "avg": 34.08,
+   "p50": 29.39,
+   "p99": 60.31
+  },
+  "read": {
+   "n": 3357,
+   "avg": 27.13,
+   "p50": 26.33,
+   "p99": 40.13
+  },
+  "write": {
+   "n": 3348,
+   "avg": 41.32,
+   "p50": 41.36,
+   "p99": 63.27
+  },
+  "per_site": [
+   {
+    "n": 2256,
+    "avg": 35.6,
+    "p50": 29.89,
+    "p99": 63.76
+   },
+   {
+    "n": 2392,
+    "avg": 33.57,
+    "p50": 29.31,
+    "p99": 55.5
+   },
+   {
+    "n": 2430,
+    "avg": 33.05,
+    "p50": 29.04,
+    "p99": 59.28
+   }
+  ],
+  "throughput": 707.8,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "A",
+  "protocol": "geolm",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.5,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "SH",
+  "lease_sites": null,
+  "all": {
+   "n": 6186,
+   "avg": 30.43,
+   "p50": 25.75,
+   "p99": 66.01
+  },
+  "read": {
+   "n": 2988,
+   "avg": 17.57,
+   "p50": 24.5,
+   "p99": 38.54
+  },
+  "write": {
+   "n": 3087,
+   "avg": 42.9,
+   "p50": 49.09,
+   "p99": 69.82
+  },
+  "per_site": [
+   {
+    "n": 2062,
+    "avg": 38.96,
+    "p50": 39.95,
+    "p99": 69.49
+   },
+   {
+    "n": 5967,
+    "avg": 13.45,
+    "p50": 8.26,
+    "p99": 37.6
+   },
+   {
+    "n": 2065,
+    "avg": 38.89,
+    "p50": 47.52,
+    "p99": 68.99
+   }
+  ],
+  "throughput": 1009.4,
+  "local_reads": 0,
+  "retries": 8,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "A",
+  "protocol": "fr",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.5,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 6846,
+   "avg": 25.01,
+   "p50": 26.39,
+   "p99": 43.22
+  },
+  "read": {
+   "n": 3423,
+   "avg": 20.42,
+   "p50": 24.97,
+   "p99": 46.28
+  },
+  "write": {
+   "n": 3339,
+   "avg": 29.76,
+   "p50": 27.1,
+   "p99": 42.23
+  },
+  "per_site": [
+   {
+    "n": 5816,
+    "avg": 13.78,
+    "p50": 24.15,
+    "p99": 33.71
+   },
+   {
+    "n": 3056,
+    "avg": 26.25,
+    "p50": 25.57,
+    "p99": 41.26
+   },
+   {
+    "n": 2282,
+    "avg": 35.19,
+    "p50": 34.53,
+    "p99": 49.21
+   }
+  ],
+  "throughput": 1119.3,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "A",
+  "protocol": "cdraft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.5,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "SH",
+  "lease_sites": null,
+  "all": {
+   "n": 9174,
+   "avg": 21.93,
+   "p50": 25.4,
+   "p99": 36
+  },
+  "read": {
+   "n": 4551,
+   "avg": 17.46,
+   "p50": 24.48,
+   "p99": 38.63
+  },
+  "write": {
+   "n": 4494,
+   "avg": 26.62,
+   "p50": 26.15,
+   "p99": 34.57
+  },
+  "per_site": [
+   {
+    "n": 3058,
+    "avg": 26.25,
+    "p50": 25.65,
+    "p99": 39.85
+   },
+   {
+    "n": 5869,
+    "avg": 13.67,
+    "p50": 24.17,
+    "p99": 30.95
+   },
+   {
+    "n": 3066,
+    "avg": 26.15,
+    "p50": 25.62,
+    "p99": 36.84
+   }
+  ],
+  "throughput": 1202.1,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "A",
+  "protocol": "praft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.5,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": [
+   "SH",
+   "GZ"
+  ],
+  "all": {
+   "n": 12024,
+   "avg": 18.03,
+   "p50": 25.79,
+   "p99": 45.6
+  },
+  "read": {
+   "n": 5979,
+   "avg": 2.11,
+   "p50": 0.56,
+   "p99": 41.64
+  },
+  "write": {
+   "n": 6045,
+   "avg": 33.78,
+   "p50": 35.02,
+   "p99": 46.31
+  },
+  "per_site": [
+   {
+    "n": 4261,
+    "avg": 18.85,
+    "p50": 33.03,
+    "p99": 43.63
+   },
+   {
+    "n": 5267,
+    "avg": 15.24,
+    "p50": 25.5,
+    "p99": 40.48
+   },
+   {
+    "n": 4008,
+    "avg": 20.01,
+    "p50": 34.31,
+    "p99": 48.3
+   }
+  ],
+  "throughput": 1353.6,
+  "local_reads": 5436,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "B",
+  "protocol": "raft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.95,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 6828,
+   "avg": 21.11,
+   "p50": 24.95,
+   "p99": 58.32
+  },
+  "read": {
+   "n": 6495,
+   "avg": 19.85,
+   "p50": 24.83,
+   "p99": 36.62
+  },
+  "write": {
+   "n": 333,
+   "avg": 44.75,
+   "p50": 49.69,
+   "p99": 61.58
+  },
+  "per_site": [
+   {
+    "n": 46330,
+    "avg": 1.73,
+    "p50": 0.55,
+    "p99": 26
+   },
+   {
+    "n": 3047,
+    "avg": 26.34,
+    "p50": 24.88,
+    "p99": 50.86
+   },
+   {
+    "n": 2276,
+    "avg": 35.28,
+    "p50": 33.88,
+    "p99": 59.77
+   }
+  ],
+  "throughput": 5165.1,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "B",
+  "protocol": "pigpaxos",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.95,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 6789,
+   "avg": 21.34,
+   "p50": 25.02,
+   "p99": 60.5
+  },
+  "read": {
+   "n": 6441,
+   "avg": 19.86,
+   "p50": 24.85,
+   "p99": 36.58
+  },
+  "write": {
+   "n": 312,
+   "avg": 47.88,
+   "p50": 51.03,
+   "p99": 75.05
+  },
+  "per_site": [
+   {
+    "n": 43935,
+    "avg": 1.82,
+    "p50": 0.55,
+    "p99": 29.24
+   },
+   {
+    "n": 3008,
+    "avg": 26.66,
+    "p50": 24.92,
+    "p99": 56.87
+   },
+   {
+    "n": 2263,
+    "avg": 35.5,
+    "p50": 33.82,
+    "p99": 67.76
+   }
+  ],
+  "throughput": 4920.6,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "B",
+  "protocol": "mencius",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.95,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 8868,
+   "avg": 26.83,
+   "p50": 26.08,
+   "p99": 40.72
+  },
+  "read": {
+   "n": 8415,
+   "avg": 26.46,
+   "p50": 26.02,
+   "p99": 32.28
+  },
+  "write": {
+   "n": 411,
+   "avg": 33.9,
+   "p50": 30.94,
+   "p99": 58.25
+  },
+  "per_site": [
+   {
+    "n": 2956,
+    "avg": 27.13,
+    "p50": 26.26,
+    "p99": 41.75
+   },
+   {
+    "n": 3034,
+    "avg": 26.41,
+    "p50": 25.85,
+    "p99": 38.79
+   },
+   {
+    "n": 2975,
+    "avg": 26.95,
+    "p50": 26.18,
+    "p99": 40.67
+   }
+  ],
+  "throughput": 896.5,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "B",
+  "protocol": "geolm",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.95,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "SH",
+  "lease_sites": null,
+  "all": {
+   "n": 9201,
+   "avg": 17.9,
+   "p50": 24.41,
+   "p99": 49.69
+  },
+  "read": {
+   "n": 8727,
+   "avg": 16.74,
+   "p50": 24.35,
+   "p99": 27.16
+  },
+  "write": {
+   "n": 429,
+   "avg": 41.3,
+   "p50": 48.74,
+   "p99": 52.26
+  },
+  "per_site": [
+   {
+    "n": 3086,
+    "avg": 26.03,
+    "p50": 24.81,
+    "p99": 50.19
+   },
+   {
+    "n": 47538,
+    "avg": 1.68,
+    "p50": 0.55,
+    "p99": 25.48
+   },
+   {
+    "n": 3067,
+    "avg": 26.13,
+    "p50": 24.83,
+    "p99": 50.17
+   }
+  ],
+  "throughput": 5370.2,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "B",
+  "protocol": "fr",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.95,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 7059,
+   "avg": 20.33,
+   "p50": 24.93,
+   "p99": 36.57
+  },
+  "read": {
+   "n": 6729,
+   "avg": 19.88,
+   "p50": 24.8,
+   "p99": 36.7
+  },
+  "write": {
+   "n": 330,
+   "avg": 28.89,
+   "p50": 26.31,
+   "p99": 37.95
+  },
+  "per_site": [
+   {
+    "n": 43381,
+    "avg": 1.85,
+    "p50": 0.55,
+    "p99": 26.52
+   },
+   {
+    "n": 3191,
+    "avg": 25.14,
+    "p50": 24.85,
+    "p99": 31.56
+   },
+   {
+    "n": 2353,
+    "avg": 34.06,
+    "p50": 33.79,
+    "p99": 38.37
+   }
+  ],
+  "throughput": 4891.7,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "B",
+  "protocol": "cdraft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.95,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "SH",
+  "lease_sites": null,
+  "all": {
+   "n": 9585,
+   "avg": 17.34,
+   "p50": 24.32,
+   "p99": 30.03
+  },
+  "read": {
+   "n": 9084,
+   "avg": 16.89,
+   "p50": 24.25,
+   "p99": 29.74
+  },
+  "write": {
+   "n": 453,
+   "avg": 25.66,
+   "p50": 25.32,
+   "p99": 31.47
+  },
+  "per_site": [
+   {
+    "n": 3195,
+    "avg": 25.1,
+    "p50": 24.69,
+    "p99": 32.41
+   },
+   {
+    "n": 43258,
+    "avg": 1.85,
+    "p50": 0.54,
+    "p99": 25.97
+   },
+   {
+    "n": 3200,
+    "avg": 25.07,
+    "p50": 24.7,
+    "p99": 34.36
+   }
+  ],
+  "throughput": 4965.3,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "B",
+  "protocol": "praft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 0.95,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": [
+   "SH",
+   "GZ"
+  ],
+  "all": {
+   "n": 81327,
+   "avg": 2.63,
+   "p50": 0.54,
+   "p99": 35.35
+  },
+  "read": {
+   "n": 77376,
+   "avg": 1.13,
+   "p50": 0.54,
+   "p99": 31.55
+  },
+  "write": {
+   "n": 3951,
+   "avg": 31.46,
+   "p50": 33.74,
+   "p99": 36.8
+  },
+  "per_site": [
+   {
+    "n": 32467,
+    "avg": 2.47,
+    "p50": 0.54,
+    "p99": 34.51
+   },
+   {
+    "n": 31544,
+    "avg": 2.54,
+    "p50": 0.54,
+    "p99": 36.47
+   },
+   {
+    "n": 27109,
+    "avg": 2.96,
+    "p50": 0.54,
+    "p99": 37.51
+   }
+  ],
+  "throughput": 9201.4,
+  "local_reads": 68633,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "C",
+  "protocol": "raft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 1,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 7185,
+   "avg": 19.54,
+   "p50": 24.45,
+   "p99": 34.6
+  },
+  "read": {
+   "n": 7185,
+   "avg": 19.54,
+   "p50": 24.45,
+   "p99": 34.6
+  },
+  "write": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "per_site": [
+   {
+    "n": 126231,
+    "avg": 0.63,
+    "p50": 0.55,
+    "p99": 1.3
+   },
+   {
+    "n": 3273,
+    "avg": 24.5,
+    "p50": 24.45,
+    "p99": 25.85
+   },
+   {
+    "n": 2395,
+    "avg": 33.49,
+    "p50": 33.45,
+    "p99": 34.84
+   }
+  ],
+  "throughput": 13190.1,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "C",
+  "protocol": "pigpaxos",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 1,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 7191,
+   "avg": 19.54,
+   "p50": 24.44,
+   "p99": 34.57
+  },
+  "read": {
+   "n": 7191,
+   "avg": 19.54,
+   "p50": 24.44,
+   "p99": 34.57
+  },
+  "write": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "per_site": [
+   {
+    "n": 126061,
+    "avg": 0.63,
+    "p50": 0.55,
+    "p99": 1.27
+   },
+   {
+    "n": 3272,
+    "avg": 24.49,
+    "p50": 24.45,
+    "p99": 25.9
+   },
+   {
+    "n": 2397,
+    "avg": 33.49,
+    "p50": 33.46,
+    "p99": 34.93
+   }
+  ],
+  "throughput": 13173,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "C",
+  "protocol": "mencius",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 1,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 9555,
+   "avg": 25.07,
+   "p50": 24.59,
+   "p99": 30.43
+  },
+  "read": {
+   "n": 9555,
+   "avg": 25.07,
+   "p50": 24.59,
+   "p99": 30.43
+  },
+  "write": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "per_site": [
+   {
+    "n": 3188,
+    "avg": 25.15,
+    "p50": 24.68,
+    "p99": 30.23
+   },
+   {
+    "n": 3222,
+    "avg": 24.88,
+    "p50": 24.39,
+    "p99": 30.2
+   },
+   {
+    "n": 3185,
+    "avg": 25.18,
+    "p50": 24.69,
+    "p99": 30.7
+   }
+  ],
+  "throughput": 959.5,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "C",
+  "protocol": "geolm",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 1,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "SH",
+  "lease_sites": null,
+  "all": {
+   "n": 9816,
+   "avg": 16.54,
+   "p50": 24.13,
+   "p99": 25.83
+  },
+  "read": {
+   "n": 9816,
+   "avg": 16.54,
+   "p50": 24.13,
+   "p99": 25.83
+  },
+  "write": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "per_site": [
+   {
+    "n": 3272,
+    "avg": 24.5,
+    "p50": 24.45,
+    "p99": 25.89
+   },
+   {
+    "n": 125610,
+    "avg": 0.63,
+    "p50": 0.55,
+    "p99": 1.33
+   },
+   {
+    "n": 3272,
+    "avg": 24.5,
+    "p50": 24.44,
+    "p99": 25.9
+   }
+  ],
+  "throughput": 13215.8,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "C",
+  "protocol": "fr",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 1,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": null,
+  "all": {
+   "n": 7179,
+   "avg": 19.57,
+   "p50": 24.48,
+   "p99": 34.59
+  },
+  "read": {
+   "n": 7179,
+   "avg": 19.57,
+   "p50": 24.48,
+   "p99": 34.59
+  },
+  "write": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "per_site": [
+   {
+    "n": 122824,
+    "avg": 0.65,
+    "p50": 0.56,
+    "p99": 1.52
+   },
+   {
+    "n": 3270,
+    "avg": 24.52,
+    "p50": 24.48,
+    "p99": 26
+   },
+   {
+    "n": 2393,
+    "avg": 33.54,
+    "p50": 33.49,
+    "p99": 34.97
+   }
+  ],
+  "throughput": 12849.3,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "C",
+  "protocol": "cdraft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 1,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "SH",
+  "lease_sites": null,
+  "all": {
+   "n": 9816,
+   "avg": 16.55,
+   "p50": 24.14,
+   "p99": 25.72
+  },
+  "read": {
+   "n": 9816,
+   "avg": 16.55,
+   "p50": 24.14,
+   "p99": 25.72
+  },
+  "write": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "per_site": [
+   {
+    "n": 3272,
+    "avg": 24.5,
+    "p50": 24.46,
+    "p99": 25.83
+   },
+   {
+    "n": 124628,
+    "avg": 0.64,
+    "p50": 0.55,
+    "p99": 1.25
+   },
+   {
+    "n": 3272,
+    "avg": 24.5,
+    "p50": 24.47,
+    "p99": 25.85
+   }
+  ],
+  "throughput": 13117.5,
+  "local_reads": 0,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ },
+ {
+  "exp": "overall",
+  "label": "C",
+  "protocol": "praft",
+  "sites": [
+   "BJ",
+   "SH",
+   "GZ"
+  ],
+  "threads": [
+   8,
+   8,
+   8
+  ],
+  "read_ratio": 1,
+  "insert": false,
+  "adaptive": true,
+  "gl_site": "BJ",
+  "lease_sites": [
+   "SH",
+   "GZ"
+  ],
+  "all": {
+   "n": 293607,
+   "avg": 0.8,
+   "p50": 0.61,
+   "p99": 2.11
+  },
+  "read": {
+   "n": 293607,
+   "avg": 0.8,
+   "p50": 0.61,
+   "p99": 2.11
+  },
+  "write": {
+   "n": 0,
+   "avg": 0,
+   "p50": 0,
+   "p99": 0
+  },
+  "per_site": [
+   {
+    "n": 99367,
+    "avg": 0.8,
+    "p50": 0.61,
+    "p99": 2.12
+   },
+   {
+    "n": 99690,
+    "avg": 0.8,
+    "p50": 0.61,
+    "p99": 2.09
+   },
+   {
+    "n": 97869,
+    "avg": 0.81,
+    "p50": 0.61,
+    "p99": 2.11
+   }
+  ],
+  "throughput": 29725.2,
+  "local_reads": 241046,
+  "retries": 0,
+  "failed": 0,
+  "warmup_sec": 2,
+  "reps": 3
+ }
+]
