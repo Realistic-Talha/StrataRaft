@@ -282,3 +282,10 @@ These values check out against the paper's other figures:
 * **Host stalls.** The host still has occasional stalls of a few hundred ms that hit every process
   at once. These affect P99, which is why every point is repeated 3 times and the median is reported.
 
+## 3. Reproduction results (paper Figs. 8-11, III-E)
+
+Full tables, including read/write split and throughput: [results/TABLES.md](results/TABLES.md)
+(with fsync) and [results_mem/TABLES.md](results_mem/TABLES.md) (Fig. 8 in memory). Every number is the
+median of 3 runs. Charts show average latency as bars and P99 as dots, as in the paper. The protocols
+appear in the paper's order: Raft, PigPaxos, Mencius, GeoLM, FR, CD-Raft, then LeaseRaft.
+
