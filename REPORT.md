@@ -273,3 +273,12 @@ These values check out against the paper's other figures:
 | **GZ** | 33 | 24 | 0.5 | 18 |
 | **GY** | 34 | 28 | 18 | 0.5 |
 
+### 2.2 Emulation accuracy
+* **Sleep overshoot.** On Windows, `time.Sleep` overshoots by about 0.5 ms on average. With the
+  default 15.6 ms timer its P99 overshoot exceeded 40 ms. We raise the system timer resolution to
+  1 ms (`timeBeginPeriod`) and subtract the mean overshoot.
+* **Intra-domain messages are not delayed.** The real localhost latency, about 0.1 ms, stands in for
+  the cloud's 0.5 ms.
+* **Host stalls.** The host still has occasional stalls of a few hundred ms that hit every process
+  at once. These affect P99, which is why every point is repeated 3 times and the median is reported.
+
