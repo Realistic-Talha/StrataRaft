@@ -72,3 +72,25 @@ transport and storage layers:
 | **CD-Raft** | same as FR | Fast Return | Global Leader | latency model, Eqs. 1-4, re-evaluated online |
 | **LeaseRaft (ours)** | CD-Raft rule **+ every valid lease holder knows the write** | Fast Return | **local Domain Leader if it holds a lease**, else GL | joint model: GL domain **and** lease set, re-evaluated online |
 
+### 1.1 CD-Raft as implemented (paper Section III)
+* **Two levels.** Each domain runs Raft internally (election with Pre-Vote, log replication, check-quorum)
+  and elects a Domain Leader (DL). One DL is the Global Leader (GL). The GL replicates its
+  log to the other DLs; each DL replicates it inside its domain.
+* **Commit.** An entry is committed once it is on a majority of the GL's domain *and* on a
+  majority of one other domain (DLs report their in-domain majority index to the GL).
+* **Fast Return.** A client in domain B sends its write to the GL. The GL appends it and sends it
+  to every DL at once. As soon as the GL's own domain has a majority, the GL tells the DLs ("GLMaj").
+  DL_B answers the client when B has a majority *and* GLMaj covers the entry. That is one
+  cross-domain round trip (client to GL, then GL to DL_B). A client in the GL's domain is answered
+  by the GL after one round trip to the nearest other domain.
+* **Global Leader election.** When the GL is silent, a DL asks the other DLs for votes. It needs
+  N-1 DLs (itself included) and an up-to-date log, as in the paper (III-C). The new GL commits
+  a no-op in its term.
+* **Reads.** Served by the GL. The paper sets the read index to the GL's in-domain commit index
+  and waits until it is applied. We use the per-key version of the same rule: a read of key *k*
+  waits only for the newest log entry for *k*. Fast Return can acknowledge a write before the
+  GL has committed it, so this wait is needed for linearizability, but it only has to cover the
+  key being read.
+* **Placement.** `internal/placement` implements Eqs. 1-4 literally (one-way latency
+  l_ij = RTT/2, W_i/R_i = write/read share of domain i) and picks argmin_z L_s(z).
+
