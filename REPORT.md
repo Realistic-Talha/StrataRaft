@@ -475,3 +475,29 @@ configuration:
 
 ## 5. Correctness, failures and recovery
 
+### 5.1 Linearizability check
+Each write writes a unique value, and every operation's invocation and response times are recorded
+(one machine, one clock). `cdraft lincheck` then searches each key's history for:
+
+* **stale reads**: the read returned write W, but a later write W' (invoked after W completed) had already
+  completed before the read started;
+* **future reads**: the value was written by a write invoked after the read completed;
+* **phantom reads**: the value was never written.
+| Runs (all with persistence) | histories | reads | writes | violations |
+|---|---|---|---|---|
+| contention test, 100 keys, 50% reads, all 7 protocols | 7 | 36,756 | 36,538 | **0** |
+| contention test, 100 keys, 95% reads, all 7 protocols | 7 | 307,126 | 16,180 | **0** |
+| single failures (Section 5.2): 4 scenarios × 6 protocols | 24 | 110,095 | 109,892 | **0** |
+| full-cluster crash (6 protocols) | 6 | 25,678 | 25,728 | **0** |
+| *full-cluster crash, persistence **OFF** (Raft, FR, CD-Raft, LeaseRaft)* | 4 | 26,068 | 26,030 | **3,486 stale** (806-949 per protocol) |
+
+* **Every recorded history with persistence is clean.** That includes every leader and Domain Leader
+  election, every restart from disk, Mencius slot revocation, PigPaxos relaying, and LeaseRaft's lease and
+  intent machinery under failures.
+* **The checker does catch real violations.** `go test ./cmd/cdraft` checks that it flags a hand-made
+  stale read. With persistence switched off, it flags hundreds of stale reads after the crash: restarted
+  servers forgot acknowledged writes.
+* **Limits.** This check finds the violations a broken lease, intent, relay, revocation or recovery
+  mechanism would cause, but it is not a full linearizability proof. The paper has a TLA+ proof for
+  CD-Raft; LeaseRaft has none yet.
+
