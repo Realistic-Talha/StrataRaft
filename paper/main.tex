@@ -281,3 +281,157 @@ overshoot. Occasional host stalls affect every process at once and mainly the P9
 repetitions and the median. Each site's samples are weighted by its share of clients.
 
 %======================================================================
+\section{Reproduction Results}
+\label{sec:repro}
+Unless noted, all numbers are with fsync on every server, BJ-SH-GZ, median of three runs. Charts
+show average latency as bars and P99 as dots.
+
+\subsection{Overall: YCSB workloads (paper Fig.~8)}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/overall_all.pdf}
+\caption{YCSB workloads on BJ-SH-GZ with fsync: average latency (bars, ms) and P99 (dots).}
+\label{fig:overall}
+\end{figure}
+
+\begin{table}[t]
+\caption{YCSB latency with fsync, avg / P99 (ms)}
+\label{tab:overall}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Protocol & Load & A & B & C \\
+\midrule
+Raft & 49.1 / 68.4 & 34.8 / 66.3 & 21.4 / 60.5 & 19.6 / 34.6 \\
+PigPaxos & 53.0 / 83.9 & 36.0 / 73.7 & 21.4 / 61.5 & 19.6 / 34.7 \\
+Mencius & 48.9 / 103.3 & 35.4 / 61.6 & 25.7 / 40.8 & 24.8 / 26.9 \\
+GeoLM & 46.5 / 63.6 & 31.4 / 58.0 & 18.8 / 55.1 & 16.8 / 28.8 \\
+FR & 37.5 / 52.4 & 29.0 / 60.8 & 20.6 / 40.4 & 19.5 / 34.6 \\
+CD-Raft & 37.3 / 51.5 & 25.4 / 40.4 & 17.7 / 33.7 & 16.6 / 25.8 \\
+\midrule
+\praft{} (ours) & \best{35.0} / \best{48.4} & \best{21.2} / 52.7 & \best{3.4} / 42.8 & \best{0.8} / \best{2.2} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\caption{CD-Raft's change in average / P99 latency relative to each baseline (negative is better)}
+\label{tab:reduction}
+\centering
+\footnotesize
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Workload & Storage & vs.\ Raft & vs.\ PigPaxos & vs.\ Mencius & vs.\ GeoLM & Paper (vs.\ all four) \\
+\midrule
+\multirow{2}{*}{Load (100\% write)} & in memory & $-$39.0\% / $-$42.4\% & $-$44.8\% / $-$54.2\% & $-$33.8\% / $-$39.4\% & $-$35.1\% / $-$40.1\% & \multirow{2}{*}{$-$34--41\% / $-$42--52\%} \\
+& fsync & $-$24.2\% / $-$24.7\% & $-$29.6\% / $-$38.6\% & $-$23.8\% / $-$50.1\% & $-$19.8\% / $-$19.0\% & \\
+\midrule
+\multirow{2}{*}{A (50\% read)} & in memory & $-$31.6\% / $-$40.6\% & $-$36.5\% / $-$50.0\% & $-$35.7\% / $-$40.3\% & $-$27.9\% / $-$45.5\% & \multirow{2}{*}{$-$25--33\% / $-$42--52\%} \\
+& fsync & $-$26.9\% / $-$39.0\% & $-$29.3\% / $-$45.2\% & $-$28.1\% / $-$34.4\% & $-$19.1\% / $-$30.3\% & \\
+\midrule
+\multirow{2}{*}{B (95\% read)} & in memory & $-$17.9\% / $-$48.5\% & $-$18.7\% / $-$50.4\% & $-$35.4\% / $-$26.3\% & $-$3.1\% / $-$39.6\% & \multirow{2}{*}{$-$7--20\% / $-$49--53\%} \\
+& fsync & $-$17.3\% / $-$44.3\% & $-$17.6\% / $-$45.3\% & $-$31.3\% / $-$17.5\% & $-$6.2\% / $-$38.9\% & \\
+\midrule
+C (100\% read) & in memory & $-$15.3\% / $-$25.7\% & $-$15.3\% / $-$25.6\% & $-$34.0\% / $-$15.5\% & +0.1\% / $-$0.4\% & GeoLM $\approx$ CD-Raft \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Fig.~\ref{fig:overall} and Tables~\ref{tab:overall}--\ref{tab:reduction} show the results.
+
+\textbf{The in-memory run matches the paper.} On A, CD-Raft's average latency is 28--37\% below
+each of the four baselines (paper: 25--33\%) and its P99 40--50\% below (paper: 42--52\%). On Load
+it is 34--45\% faster on average (paper: 34--41\%) and 39--54\% at P99 (paper: 42--52\%). On C,
+GeoLM equals CD-Raft, exactly as the paper observes. CD-Raft's writes on A are 40\%, 46\% and 36\%
+faster than those of Raft, PigPaxos and Mencius (paper: 39--41\%) and 38\% faster than GeoLM's
+(paper: 35--36\%).
+
+\textbf{The paper's other observations hold.} PigPaxos performs like Raft: the relay hop and the
+wait for the slowest server of a city cost a little latency in exchange for leader throughput.
+Fast Return alone (FR) yields most of the gain ($-34\%$ on Load in memory; paper $-24$ to
+$-31\%$); the placement adds the rest by putting the GL in Shanghai, the ``middle'' city. Mencius
+has the lowest P99 of the baselines on B and C because every client talks to its own city, but its
+quorum reads cost real round trips and limit its read-heavy throughput to about 950\,op/s, against
+4,500--13,000 for leader-based reads.
+
+\textbf{Durability narrows relative gaps.} A write's latency is its network path plus a few
+milliseconds of disk work on the leader and the quorum. The disk part is similar for every
+protocol, so it narrows the relative gap while keeping the absolute one. The in-memory run is the
+closer match to the paper, whose absolute latencies imply only 3--7\,ms of non-network overhead.
+
+\subsection{Client distribution (paper Fig.~9)}
+
+\begin{table}[t]
+\caption{Average latency (ms) with 80\% of requests in one city}
+\label{tab:dist}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+80\% in & Raft & Pig & Menc. & GeoLM & FR & CD & \praft{} \\
+\midrule
+BJ & 24.4 & 29.6 & 43.6 & 21.7 & 21.8 & 24.7 & \best{20.0} \\
+SH & 38.1 & 39.4 & 34.8 & 21.2 & 28.9 & 20.5 & \best{19.0} \\
+GZ & 43.7 & 45.1 & 35.3 & 22.9 & 34.6 & 21.5 & \best{20.1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+CD-Raft and GeoLM both move their leader to the busy city (Table~\ref{tab:dist}). With 80\% of requests in SH or GZ, CD-Raft is the fastest of the paper's
+protocols and about 50\% faster than Raft, whose leader stays in Beijing. With 80\% in Beijing,
+where Raft's leader already is, only Fast Return can help: FR, GeoLM and CD-Raft have the same
+placement and their spread (21.7--24.7\,ms) is within run-to-run noise. In our two earlier runs of
+this point, CD-Raft was 5\% and 7\% faster than Raft; the paper reports $-9.42\%$.
+
+\subsection{Geographic topology and number of domains (Figs.~10--11)}
+
+\begin{table}[t]
+\caption{Average latency (ms) by topology and domain count}
+\label{tab:topo}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Config. & Raft & Pig & Menc. & GeoLM & FR & CD & \praft{} \\
+\midrule
+BJ-SH-GY & 35.3 & 36.8 & 37.2 & 32.9 & 28.5 & 26.7 & \best{21.2} \\
+BJ-SH-GZ & 34.5 & 36.1 & 35.1 & 31.6 & 28.2 & 25.7 & \best{20.9} \\
+BJ-GZ-GY & 42.9 & 47.8 & 41.3 & 31.1 & 33.4 & 26.5 & \best{23.6} \\
+SH-GZ-GY & 35.7 & 34.4 & 32.5 & 27.9 & 28.3 & 33.3 & \best{19.5} \\
+\midrule
+2 domains & 26.9 & 29.6 & 31.0 & 26.9 & 22.7 & 22.2 & \best{17.7} \\
+3 domains & 36.1 & 38.2 & 41.4 & 32.9 & 28.4 & 25.6 & \best{21.0} \\
+4 domains & 43.6 & 45.0 & 44.1 & 35.9 & 33.1 & 30.4 & \best{25.4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+CD-Raft has the lowest average of the paper's protocols in three of four topologies and at every
+domain count (Table~\ref{tab:topo}), and its advantage over Raft grows from
+17\% with two domains to 30\% with four: single-group protocols need a majority of \emph{all}
+servers, CD-Raft only two domains. GeoLM gains more with more cities (18\% below Raft with four).
+SH-GZ-GY is an outlier: CD-Raft's 33.3\,ms there is above GeoLM and FR, but in two earlier runs of
+the same point it measured 22.7 and 24.5\,ms, the lowest both times, and its P99 is 42\% below
+Raft's in this run, so we attribute it to host noise surviving the median.
+
+\subsection{Online placement (paper III-E)}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/adaptive.pdf}
+\caption{Average latency (ms, 1\,s bins) when 80\% of the clients move from BJ to GZ at 12\,s.}
+\label{fig:adaptive}
+\end{figure}
+
+When 80\% of the clients move from Beijing to Guangzhou (Fig.~\ref{fig:adaptive}), static CD-Raft rises from 20 to 34\,ms. Adaptive CD-Raft computes, at
+its first evaluation after the shift, $L_s=42.8$k for its position and 27.5k for Guangzhou,
+transfers leadership (an 88\,ms handover) about 1.5\,s after the shift, and returns to 20\,ms.
+\praft{}'s joint model instead keeps the GL in Shanghai and moves only the read lease, a decision
+that costs no leader change and that only the extended model can make.
+
+%======================================================================
