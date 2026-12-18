@@ -289,3 +289,55 @@ Full tables, including read/write split and throughput: [results/TABLES.md](resu
 median of 3 runs. Charts show average latency as bars and P99 as dots, as in the paper. The protocols
 appear in the paper's order: Raft, PigPaxos, Mencius, GeoLM, FR, CD-Raft, then LeaseRaft.
 
+### 3.1 Overall, YCSB workloads (Fig. 8)
+
+![](results/charts/overall_all.svg)
+
+Average / P99 latency in ms, with fsync:
+
+| Workload | Raft | PigPaxos | Mencius | GeoLM | FR | CD-Raft |
+|---|---|---|---|---|---|---|
+| Load (100% write) | 49.1 / 68.4 | 53.0 / 83.9 | 48.9 / 103.3 | 46.5 / 63.6 | 37.5 / 52.4 | **37.3 / 51.5** |
+| A (50/50) | 34.8 / 66.3 | 36.0 / 73.7 | 35.4 / 61.6 | 31.4 / 58.0 | 29.0 / 60.8 | **25.4 / 40.4** |
+| B (95% read) | 21.4 / 60.5 | 21.4 / 61.5 | 25.7 / 40.8 | 18.8 / 55.1 | 20.6 / 40.4 | **17.7 / 33.7** |
+| C (100% read) | 19.6 / 34.6 | 19.6 / 34.7 | 24.8 / 26.9 | 16.8 / 28.8 | 19.5 / 34.6 | **16.6 / 25.8** |
+
+CD-Raft's reduction against each baseline (average / P99):
+
+| Workload | | vs Raft | vs PigPaxos | vs Mencius | vs GeoLM | **paper (vs all four)** |
+|---|---|---|---|---|---|---|
+| Load | in memory | -39.0% / -42.4% | -44.8% / -54.2% | -33.8% / -39.4% | -35.1% / -40.1% | **-34-41% / -42-52%** |
+| | fsync | -24.2% / -24.7% | -29.6% / -38.6% | -23.8% / -50.1% | -19.8% / -19.0% | |
+| A | in memory | -31.6% / -40.6% | -36.5% / -50.0% | -35.7% / -40.3% | -27.9% / -45.5% | **-25-33% / -42-52%** |
+| | fsync | -26.9% / -39.0% | -29.3% / -45.2% | -28.1% / -34.4% | -19.1% / -30.3% | |
+| B | in memory | -17.9% / -48.5% | -18.7% / -50.4% | -35.4% / -26.3% | -3.1% / -39.6% | **-7-20% / -49-53%** |
+| | fsync | -17.3% / -44.3% | -17.6% / -45.3% | -31.3% / -17.5% | -6.2% / -38.9% | |
+| C | in memory | -15.3% / -25.7% | -15.3% / -25.6% | -34.0% / -15.5% | +0.1% / -0.4% | GeoLM ≈ CD-Raft |
+
+* **The in-memory run matches the paper closely.**
+  * On A, CD-Raft is 28-37% faster on average than each of the four baselines (paper: 25-33%) and
+    40-50% faster at P99 (paper: 42-52%).
+  * On Load it is 34-45% faster on average (paper: 34-41%) and 39-54% at P99 (paper: 42-52%).
+  * On C, GeoLM equals CD-Raft, exactly as the paper says.
+* **Writes.** On A, in memory, CD-Raft's writes are faster than Raft's by 40%, PigPaxos's by 46% and
+  Mencius's by 36% (paper: 39-41% for these three), and than GeoLM's by 38% (paper: 35-36%).
+* **Reads.**
+  * CD-Raft's reads are 11-13% faster than Raft's and PigPaxos's (paper: 17-19%).
+  * Against Mencius the read gap is larger in our runs (-35%, paper -15-17%). Our Mencius read needs a
+    majority round trip, about 24 ms from every city. The paper's prototype apparently has a cheaper read
+    path that it does not describe.
+* **Mencius' strength is its tail.** Its P99 is the lowest of the baselines on B and C, because every
+  client talks to its own city and no city is far from a majority. Its weakness is throughput on
+  read-heavy loads: about 950 op/s, against 4,500-13,000 for the leader-based protocols. A quorum read
+  costs real round trips, while a leader read is local.
+* **Fast Return is the main source of CD-Raft's gain.** FR alone gives -34% on Load in memory (paper
+  -24-31%). The placement adds the rest, as the paper argues. CD-Raft puts the GL in Shanghai, the
+  "middle" city.
+* **Why fsync shrinks the relative gains.** A write's latency is the network path plus a few milliseconds
+  of disk work, on the leader and on the followers that form the quorum. The disk part is about the same
+  for every protocol, so it narrows the *relative* gap while keeping the absolute one. The in-memory run is
+  closest to the paper's setting: the paper's absolute latencies show only 3-7 ms of non-network overhead.
+
+![](results/charts/overall_write.svg)
+![](results/charts/overall_read.svg)
+
