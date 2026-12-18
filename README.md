@@ -11,3 +11,46 @@ plus our own improvement, **LeaseRaft**.
 Results and analysis: [REPORT.md](REPORT.md). All tables and charts are generated in
 [results/TABLES.md](results/TABLES.md).
 
+## What is implemented
+
+One Go code base runs seven protocols as real, separate server processes that
+talk over TCP (9 servers, 3 per city):
+
+| Protocol | What it is |
+|---|---|
+| `raft`   | Classic Raft: all 9 servers form one group; leader fixed in Beijing, as in the paper. |
+| `pigpaxos` | PigPaxos: Raft where the leader reaches each other city through one randomly chosen relay that aggregates the replies (`pigpaxos.go`). |
+| `mencius` | Mencius: every server leads its own round-robin log slots; idle servers skip, dead servers are revoked with Paxos; linearizable quorum reads (`mencius.go`). |
+| `geolm`  | GeoLM: Raft whose leader is placed in the latency-optimal city by a Raft latency model. |
+| `fr`     | CD-Raft with **Fast Return** only (Global Leader fixed where Raft's leader is), the paper's ablation. |
+| `cdraft` | Full CD-Raft: Domain Leaders + Global Leader, Fast Return, **Optimal Global Leader Position** from the paper's latency model (Eqs. 1-4). |
+| `praft`  | **LeaseRaft (ours).** CD-Raft + linearizable **lease-based local reads** at Domain Leaders + **write intents** + a joint placement model that picks the GL domain *and* the set of lease domains. |
+
+LeaseRaft was called P-Raft in earlier drafts; its command-line id is still `praft` (for example `-protocols praft`), and its results are in folders named `*_praft`.
+
+Everything the paper describes is there: in-domain Raft (election, replication,
+check-quorum), the global layer (Global Leader election needing N-1 Domain
+Leaders, the "majority of the GL domain + majority of one other domain"
+commit rule), Fast Return answered by the client's own Domain Leader, and the
+GL read path, plus the paper's **periodic Global Leader placement** (Section
+III-E): the GL measures the inter-domain RTTs (pings between Domain Leaders)
+and each domain's read/write rate, re-evaluates the latency model every
+Tp = 100 x cross-domain RTT, and migrates leadership (Raft-style leadership
+transfer) when another position is more than 10% better.
+
+**Durability.** Every server keeps a write-ahead log (CRC-checked records) and
+its terms/votes on disk, and fsyncs them before it acknowledges anything
+(group commit: one fsync per batch of messages). A killed server restarts from
+its disk and catches up. Data goes to `%TEMP%\cdraft-data` (put it on an SSD;
+`-data none` keeps everything in memory, which is unsafe on a full crash, and
+the `crash` experiment shows that).
+
+Wide-area delays are emulated in the transport (`internal/transport`): a message
+from site *s* to site *d* is held for RTT(s,d)/2 before it is written to the
+socket (FIFO per link, half-normal jitter σ = 0.5 ms). The Windows timer
+resolution is raised to 1 ms and sleep overshoot is compensated.
+
+The load generator (`internal/client`) follows YCSB: scrambled Zipfian keys
+(θ = 0.99, YCSB's exact generator), 16-byte keys, 1 KB values, workloads
+Load / A / B / C, one client process per domain.
+
