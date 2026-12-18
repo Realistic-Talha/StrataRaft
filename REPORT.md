@@ -235,3 +235,17 @@ All three keep Raft's (or Paxos') safety; what differs is who talks to whom.
   computed once at start (we demonstrate online migration with CD-Raft, Section 3.5).
 * As the paper notes, its writes still pay two cross-domain round trips.
 
+## 2. Experimental setup (and how it differs from the paper)
+
+| | Paper | Us |
+|---|---|---|
+| Machines | Huawei Cloud, 4 cities, 3 servers + 1 client node per city | one laptop (8 cores), 3 server processes + 1 client process per "domain" |
+| Network | real WAN | real TCP on localhost; inter-domain one-way delay RTT/2 injected per message (FIFO), jitter σ = 0.5 ms |
+| RTTs | not published | **calibrated from the paper's own Raft bars** (Section 2.1) |
+| Storage | RocksDB on SSD | own write-ahead log, fsync on NVMe SSD, in-memory map as the state machine (Section 1.3); Fig. 8 also repeated fully in memory |
+| Messaging | gRPC/protobuf | Go `encoding/gob` over TCP |
+| Baselines | Raft, PigPaxos, Mencius, GeoLM, FR (framework not stated) | all five implemented in our code base (Section 1.5); 9 servers, same storage and network for every protocol |
+| Workload | YCSB Load/A/B/C, Zipf, 16 B keys, 1 KB values, 1 M records, 1 M ops per client | same generator (YCSB ScrambledZipfian), 16 B keys, 1 KB values, 100 k records, closed loop, 8 threads/client, 10 s measured after 2 s warm-up |
+| Averaging | equal ops per client | each site's samples weighted by its client share (equal, or 8:1:1) |
+| Repetitions | not stated | 3 per point, the median is reported |
+
