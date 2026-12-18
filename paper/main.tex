@@ -229,3 +229,55 @@ forwarded to the GL after 1\,s, which is always safe. A read waits only for inte
 existed when it arrived, so writes cannot starve it.
 
 %======================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+The paper ran 3 servers and a client node in each of four cities on a commercial cloud, with
+RocksDB storage. We run every server and client as a process on one 8-core laptop; each
+inter-domain message is delayed by RTT/2 (FIFO per link, jitter $\sigma=0.5$\,ms), and storage is our
+own WAL on an NVMe SSD (Fig.~8 is also repeated in memory). The workload is YCSB~\cite{ycsb}
+(Zipfian, 16\,B keys, 1\,KB values, 100k records), closed loop with 8 threads per client, measured
+for 10\,s after a 2\,s warm-up; every point is the median of three runs.
+
+\textbf{Calibrating the network.} The paper does not publish its RTTs, so we recover them from its
+Raft results. With Raft's leader in Beijing, a read from city $X$ costs about $r_X+b$. Fig.~9c of
+the paper gives Raft read latencies of 26, 9 and 32\,ms with 80\% of requests in SH, BJ and GZ:
+\[
+\begin{aligned}
+0.8r_{SH}+0.1r_{GZ}+b&=26\\
+0.1r_{SH}+0.1r_{GZ}+b&=9\\
+0.1r_{SH}+0.8r_{GZ}+b&=32
+\end{aligned}
+\ \Rightarrow\
+\begin{aligned}
+r_{SH}&\approx 24\,\text{ms}\\
+r_{GZ}&\approx 33\,\text{ms}\\
+b&\approx 3\,\text{ms}
+\end{aligned}
+\]
+These predict the paper's Fig.~8c Raft read latency (22.4 vs.\ 22\,ms). FR's and CD-Raft's write
+latencies give $\mathrm{RTT}(SH,GZ)\approx 24$\,ms, and Figs.~10--11 give Guiyang
+(Table~\ref{tab:rtt}).
+
+\begin{table}[t]
+\caption{Round-trip times (ms) recovered from the paper}
+\label{tab:rtt}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& BJ & SH & GZ & GY \\
+\midrule
+BJ & 0.5 & 24 & 33 & 34 \\
+SH & 24 & 0.5 & 24 & 28 \\
+GZ & 33 & 24 & 0.5 & 18 \\
+GY & 34 & 28 & 18 & 0.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Emulation accuracy.} Windows \texttt{Sleep} overshoots by about 0.5\,ms and, with the default
+15.6\,ms timer, by over 40\,ms at P99; we set a 1\,ms timer resolution and subtract the mean
+overshoot. Occasional host stalls affect every process at once and mainly the P99, hence three
+repetitions and the median. Each site's samples are weighted by its share of clients.
+
+%======================================================================
