@@ -397,3 +397,28 @@ CD-Raft's reduction against each baseline (average / P99):
 * **GeoLM gains more with more cities.** With two cities there is nothing to optimise (its leader stays
   in BJ). With four it is 18% faster than Raft.
 
+### 3.5 Online placement under a workload shift (paper III-E)
+
+Workload A on BJ-SH-GZ:
+* 0-12 s: 80% of the client threads in Beijing; the initial placement is made for this.
+* 12-24 s: 80% in Guangzhou.
+
+| Protocol | Placement | 0-12 s avg | 12-24 s avg | last 6 s avg | what happened |
+|---|---|---|---|---|---|
+| CD-Raft | static | 19.7 | 33.6 | 31.8 | GL stays in Beijing |
+| CD-Raft | **adaptive** | 19.5 | **22.0** | **19.6** | GL migrated BJ → GZ about 1.5 s after the shift (handover 88 ms) |
+| LeaseRaft | static | 19.7 | 27.3 | 27.5 | lease stays in Beijing |
+| LeaseRaft | **adaptive** | 18.8 | **21.6** | **20.9** | GL kept in SH; read lease moved BJ → GZ |
+
+![](results/charts/adaptive.svg)
+
+* **CD-Raft migrated.** At its first evaluation after the shift, the GL computed L_s = 42.8k for its
+  current position and 27.5k for Guangzhou, and handed over leadership.
+* **LeaseRaft only moved its lease.** Its joint model found it cheaper to keep the GL in Shanghai and move
+  the read lease to the clients' new city. That is a decision only the extended model can make, and it
+  costs no leader change at all.
+* With adaptive placement both protocols return to their pre-shift latency. Static placement stays
+  60% (CD-Raft) and 30% (LeaseRaft) worse.
+* Tp = 2.4 s means a shift is noticed within one or two periods. Each transfer causes a pause of about
+  0.1 s, so the 10% hysteresis matters.
+
