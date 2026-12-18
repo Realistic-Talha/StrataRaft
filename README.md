@@ -1,4 +1,4 @@
-# Concordia
+# StrataRaft
 
 *A cross-domain consensus lab: a full reproduction of CD-Raft against its baselines, and LeaseRaft, our lease-based extension.*
 
