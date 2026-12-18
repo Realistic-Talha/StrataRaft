@@ -381,3 +381,19 @@ CD-Raft's reduction against each baseline (average / P99):
   the same point, CD-Raft measured 22.7 and 24.5 ms, lowest both times, so we attribute this one to host
   noise surviving the median. Its P99 (-42% vs Raft) is unaffected.
 
+### 3.4 Number of domains (Fig. 11)
+
+![](results/charts/domains_all.svg)
+
+| Domains | Raft | PigPaxos | Mencius | GeoLM | FR | CD-Raft | CD-Raft vs Raft |
+|---|---|---|---|---|---|---|---|
+| 2 (BJ-SH) | 26.9 | 29.6 | 31.0 | 26.9 | 22.7 | **22.2** | -17.4% / -21.3% |
+| 3 (BJ-SH-GZ) | 36.1 | 38.2 | 41.4 | 32.9 | 28.4 | **25.6** | -29.1% / -37.4% |
+| 4 (BJ-SH-GZ-GY) | 43.6 | 45.0 | 44.1 | 35.9 | 33.1 | **30.4** | -30.3% / -31.8% |
+
+* **CD-Raft is the fastest of the paper's protocols at every domain count**, and its advantage over Raft grows with more domains,
+  as the paper says. The single-group protocols need a majority of *all* servers, while CD-Raft needs only
+  two domains.
+* **GeoLM gains more with more cities.** With two cities there is nothing to optimise (its leader stays
+  in BJ). With four it is 18% faster than Raft.
+
