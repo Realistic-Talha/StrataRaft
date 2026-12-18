@@ -57,3 +57,18 @@ Cross-Domain Sites*, arXiv:2603.10555, 2026.
   * Killed servers restart from disk: replaying the log takes 10-130 ms, catching up 0.03-0.5 s.
 
 
+## 1. What we built
+
+A replicated key-value store in Go. Every protocol runs as 9 server processes (3 per city) on the same
+transport and storage layers:
+
+| | Commit rule | Who answers a write | Reads | Leader position |
+|---|---|---|---|---|
+| **Raft** | majority of all 9 servers | leader, after commit | leader (ReadIndex) | fixed: Beijing (paper IV-B) |
+| **PigPaxos** | as Raft; the leader talks to each other city through one relay | leader, after commit | leader | fixed: Beijing |
+| **Mencius** | per slot: majority of all 9; slots execute in order | the server the client contacted (its own city) | any server, per-key quorum read-index | none: every server leads its own slots |
+| **GeoLM** | as Raft | leader, after commit | leader | latency-optimal city (Raft latency model) |
+| **FR** | majority of GL domain + majority of 1 other domain | Fast Return (DL of client's domain) | Global Leader | fixed like Raft (paper's ablation) |
+| **CD-Raft** | same as FR | Fast Return | Global Leader | latency model, Eqs. 1-4, re-evaluated online |
+| **LeaseRaft (ours)** | CD-Raft rule **+ every valid lease holder knows the write** | Fast Return | **local Domain Leader if it holds a lease**, else GL | joint model: GL domain **and** lease set, re-evaluated online |
+
