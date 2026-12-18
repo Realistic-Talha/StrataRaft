@@ -457,3 +457,109 @@ the paper's objective, the total latency $L_s$, which is why it accepts this; a 
 objective could grant fewer leases.
 
 %======================================================================
+\section{Correctness, Failures and Recovery}
+\label{sec:correct}
+
+\subsection{Linearizability}
+Each write carries a unique value, and every operation's invocation and response times are
+recorded on one clock. A checker searches each key's history for \emph{stale} reads (a later,
+completed write was missed), \emph{future} reads (the value was written after the read completed)
+and \emph{phantom} reads (the value was never written). A unit test checks that it flags a
+hand-made stale read.
+
+\begin{table}[t]
+\caption{Linearizability check (all histories recorded with persistence unless noted)}
+\label{tab:lincheck}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Runs & Hist. & Reads & Writes & Violations \\
+\midrule
+Contention, 50\% reads, 7 protocols & 7 & 36,756 & 36,538 & \best{0} \\
+Contention, 95\% reads, 7 protocols & 7 & 307,126 & 16,180 & \best{0} \\
+Single failures, 4 kinds $\times$ 6 prot. & 24 & 110,095 & 109,892 & \best{0} \\
+Full-cluster crash, 6 protocols & 6 & 25,678 & 25,728 & \best{0} \\
+\midrule
+Full crash, \emph{persistence off} & 4 & 26,068 & 26,030 & 3,486 stale \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 44 histories recorded with persistence are clean (Table~\ref{tab:lincheck}), including every
+leader and DL election, restart from disk, Mencius revocation, PigPaxos relaying, and \praft{}'s
+lease and intent machinery under failures. With persistence off, the full-cluster crash produces
+806--949 stale reads per protocol: restarted servers forgot acknowledged writes. The check is not a
+proof; the paper has a TLA+ proof for CD-Raft, and \praft{} has none yet.
+
+\subsection{Single failures}
+A fault is injected 3\,s into the measured window of workload A; killed servers restart from disk
+2\,s later (Mencius failures are permanent). The outage is the time with no completed operation,
+median of three runs; it includes the clients' retry timeouts (300\,ms, with every second attempt
+sent to the last known leader), so it varies by up to 0.6\,s between runs. The election time, read
+from the server logs, is the protocol's own repair time.
+
+\begin{table}[t]
+\caption{Outage seen by clients, and election time (s), workload A}
+\label{tab:fault}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Failure & Raft & Pig & Menc. & GeoLM & CD & \praft{} \\
+\midrule
+Follower in leader's domain & 0.2 & 0 & 0.4 & 0 & 0 & 0 \\
+Leader (GL) & 0.6 & 0.6 & 0.5 & 0.6 & 1.8 & 1.2 \\
+\quad election & 0.28 & 0.40 & -- & 0.39 & 0.88 & 0.85 \\
+Whole non-leader domain & 0.2 & 0 & 0.4 & 0 & \best{0} & 0.6 \\
+Leader's whole domain & 1.2 & 0.8 & 0.5 & 1.2 & 1.2 & 0.9 \\
+\quad election & 0.26 & 0.32 & -- & 0.75 & 0.77 & 0.88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:fault} summarises the results. The single-group protocols
+elect a new leader 0.3--0.4\,s after a leader failure. CD-Raft repairs a GL failure in two steps, a
+domain election (0.24\,s) and then a GL election that waits for the 800\,ms global timeout
+(0.88\,s in total); the paper does not report this cost. A failed non-GL domain
+does not affect CD-Raft at all: it keeps committing with the GL domain and the remaining domain.
+Mencius has no leader but still stalls: slots execute in order, so every server waits for the dead
+server's slots until it is suspected (800\,ms) and revoked. \praft{} pays for its leases: writes
+wait until a dead holder's lease expires, and a new GL waits one lease period. Restarted servers
+replay their logs in 10--130\,ms and catch up in 0.03--0.5\,s.
+
+\subsection{Full-cluster crash}
+
+\begin{table}[t]
+\caption{All 9 servers killed and restarted 1\,s later from disk}
+\label{tab:crash}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Protocol & Log replay & Commit again after restart & Outage \\
+\midrule
+Raft & 9--32\,ms & 0.5\,s & 1.5\,s \\
+PigPaxos & 16--29\,ms & 0.6\,s & 1.5\,s \\
+GeoLM & 19--49\,ms & 0.5--0.6\,s & 1.5\,s \\
+FR & 29--134\,ms & 1.7--1.8\,s & 2.6\,s \\
+CD-Raft & 25--62\,ms & 1.4\,s & 2.2\,s \\
+\praft{} & 46--97\,ms & 2.2--2.4\,s & 3.2\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Single-group protocols need one election and recover fastest (Table~\ref{tab:crash}); CD-Raft and
+FR need two (every domain elects a DL, then the DLs elect a GL with $N-1$ votes), and \praft{}'s new
+GL must also wait one lease period. No protocol lost an acknowledged write.
+
+\subsection{Bugs found by these tests}
+The tests exposed real bugs, all fixed: a new Raft leader serving reads before committing an entry
+of its own term (two stale reads after a full crash); an election-timer reset on refused votes,
+which left Raft leaderless for 3\,s; a second election after failovers, removed with
+Pre-Vote~\cite{raftthesis}; split votes from a stale leader hint; and an index underflow after
+log truncation.
+
+%======================================================================
