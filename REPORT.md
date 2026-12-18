@@ -1,0 +1,59 @@
+# CD-Raft: reproduction, comparison with the paper's baselines, and LeaseRaft (our improvement)
+
+PDC semester project. Muhammad Talha Rana (231632), Saif Ur-Rehman (231575), Abdullah Khan (231650).
+Paper: Y. Wang, Z. Cheng, Y. Dong, Z. Xu, *CD-Raft: Reducing the Latency of Distributed Consensus in
+Cross-Domain Sites*, arXiv:2603.10555, 2026.
+
+## Summary
+
+* **A complete implementation, not a simulation.** Every server and client is a separate OS process
+  talking over TCP. Every server writes its log to disk (write-ahead log, fsync before acknowledging) and
+  recovers from it after a crash. The Global Leader re-evaluates the paper's placement model online and
+  migrates leadership when the workload moves (paper III-E). The only emulated part is the wide-area
+  delay between cities (Section 2).
+* **All of the paper's baselines.** Raft, **PigPaxos**, **Mencius**, **GeoLM** and the FR ablation run
+  in the same code base, on the same storage and network as CD-Raft (Section 1.5).
+* **Reproduction.** On the balanced workload (YCSB A), CD-Raft's average and P99 latency are lower than
+  each baseline's by:
+
+  | CD-Raft vs | Raft | PigPaxos | Mencius | GeoLM | **paper (vs all four)** |
+  |---|---|---|---|---|---|
+  | in memory | -32% / -41% | -37% / -50% | -36% / -40% | -28% / -46% | **-25-33% / -42-52%** |
+  | fsync on every server | -27% / -39% | -29% / -45% | -28% / -34% | -19% / -30% | |
+
+  On write-only (Load), in memory: -34% to -45% average and -39% to -54% P99 against the four
+  baselines; the paper reports -34-41% / -42-52%. The paper's other findings also hold:
+  * Fast Return alone (FR) gives most of the gain.
+  * PigPaxos performs like Raft.
+  * Without writes, GeoLM is as fast as CD-Raft.
+  * CD-Raft's advantage over Raft grows with the number of domains.
+
+  Writing to disk adds a few ms to every protocol, which narrows the relative gaps (Section 3.1).
+* **Online placement (paper III-E).** When 80% of the clients move from Beijing to Guangzhou mid-run:
+  * Static CD-Raft's average latency rises from 20 to 32 ms.
+  * Adaptive CD-Raft migrates its Global Leader within about 1.5 s (the handover itself takes 88 ms)
+    and returns to 20 ms.
+* **LeaseRaft (our improvement)** adds linearizable lease-based local reads at Domain Leaders, write intents,
+  and a placement model that also chooses which domains get leases. Compared with CD-Raft:
+  * Average latency is lower by **17% on YCSB A, 81% on B and 95% on C**.
+  * Read-only throughput is **2.3×** higher.
+  * On write-only workloads the model grants no leases, so LeaseRaft performs like CD-Raft.
+  * **The cost:** on mixed workloads its P99 is about 30% *higher* than CD-Raft's (but 20-30% below Raft's).
+    It also pauses briefly when a lease holder or the Global Leader fails.
+* **Correctness.** A linearizability checker (stale, future and phantom reads) found **zero violations**
+  in all 44 recorded histories with persistence on (**667,993 operations**, all 7 protocols). These cover:
+  * contention tests;
+  * every single-server and whole-domain failure;
+  * a crash of all 9 servers at once.
+
+  With persistence switched off, the same full-cluster crash produces **800-950 stale reads** in every
+  protocol. Our tests also found and fixed real bugs, including Raft stale reads after a crash and a Raft
+  election livelock (Section 5.4).
+* **Failures.** Every protocol keeps serving or recovers within 0.4-1.8 s of a single failure (as clients see it):
+  * Losing a follower costs nothing.
+    * Losing the leader, or its whole domain, costs 0.6-1.8 s as seen by clients. The election itself
+    takes 0.3-0.9 s; the rest is client retry timeouts.
+  * In CD-Raft, losing a non-leader domain causes **no outage at all**, as the paper argues.
+  * Killed servers restart from disk: replaying the log takes 10-130 ms, catching up 0.03-0.5 s.
+
+
