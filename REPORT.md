@@ -601,3 +601,25 @@ Building durability and online placement exposed several bugs, all fixed:
   any later run, so we attribute it to a transient host disturbance. Since then every failure row is the
   median of 3 runs.
 
+## 6. Conclusions
+1. **The paper's main claims reproduce against all of its baselines.** We used an emulated WAN calibrated
+   from the paper's own Raft numbers. On a balanced workload, CD-Raft has 28-37% lower average latency
+   and 40-50% lower P99 than Raft, PigPaxos, Mencius and GeoLM (in memory; paper 25-33% / 42-52%). The
+   gaps narrow but remain with every server fsyncing.
+   * The gain comes mostly from Fast Return.
+   * PigPaxos behaves like Raft, and GeoLM is the strongest baseline. Without writes it equals CD-Raft.
+   * CD-Raft's advantage grows with the number of domains, and losing a non-leader domain causes no
+     outage.
+2. **Online placement works as the paper proposes.** Re-evaluating the model every Tp lets CD-Raft
+   follow a moving workload, with one 88 ms leadership handover.
+3. **LeaseRaft turns CD-Raft's cross-domain reads into local ones.** They stay linearizable, at about
+   1-3 ms instead of about 17 ms. Its extended model enables leases only when they pay off, and can move
+   a lease instead of the leader. Result: the lowest average latency of all seven protocols on every
+   workload. Against CD-Raft that means up to **95% lower average latency and 2.3× read throughput**, and
+   the same performance for write-heavy loads.
+4. **LeaseRaft's price** is a higher write tail (about +30% P99 on mixed workloads) and a pause of up to one
+   lease period when a lease holder or the Global Leader fails. These are standard lease trade-offs, now
+   made explicit in the placement model.
+5. **Durability is not optional.** Without the write-ahead log, a full crash loses acknowledged writes
+   in every protocol. With it, every protocol recovers with zero violations.
+
