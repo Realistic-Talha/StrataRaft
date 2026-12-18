@@ -108,3 +108,39 @@ every $T_p=100\times\mathrm{RTT}$.
 leader is.
 
 %======================================================================
+\section{Related Work}
+\label{sec:related}
+\textbf{Geo-distributed consensus.} Mencius~\cite{mencius} and EPaxos~\cite{epaxos} remove the
+single leader so that every site can order its own writes; PigPaxos~\cite{pigpaxos} relays a
+leader's messages through one server per group. GeoLM~\cite{geolm} places and hands over a Raft
+leader according to measured network and workload conditions. CD-Raft~\cite{cdraft} adds two-level
+leadership and Fast Return, and a follow-up from the same group, also named P-Raft~\cite{praftdasfaa},
+migrates the leader proactively using learned predictions. Our online placement follows the
+reactive, periodic scheme of~\cite{cdraft}.
+
+\textbf{Linearizable reads.} Raft serves reads through ReadIndex or a leader lease~\cite{raftthesis};
+leases go back to Gray and Cheriton~\cite{leases}. Getting Raft leases right is subtle: LeaseGuard
+reports stale reads in widely used implementations~\cite{leaseguard}. Charapko et al.\ read from a
+quorum of followers instead of the leader~\cite{quorumreads}, and Thiessen et al.\ exploit
+asymmetric delays to bound local-read latency~\cite{asymreads}.
+
+\textbf{Local reads at many replicas.} The work closest to \praft{} is Paxos Quorum
+Leases~\cite{quorumleases}: several replicas hold read leases and answer reads locally, and a write
+commits only after the lease holders have acknowledged it. Bodega~\cite{bodega} generalises this to
+all-to-all ``roster'' leases that let any replica serve local linearizable reads, keeping leases off
+the consensus critical path; its writes commit only after reaching every replica allowed to read
+the key. Hermes~\cite{hermes} invalidates a key at every replica before a write completes, so that
+valid replicas can read locally, within a data centre.
+
+\textbf{What \praft{} adds.} \praft{} uses the same safety principle as quorum leases (a write
+completes only when every valid lease holder knows of it), so we do not claim the lease mechanism
+itself. Our contribution is (i) integrating it with CD-Raft's hierarchy, where leases are held per
+domain by Domain Leaders and the holder condition is added to both the two-domain commit rule and
+Fast Return; (ii) write intents, in the spirit of Hermes' invalidations, that the client's own Domain
+Leader sends to the lease holders in parallel with the path to the Global Leader, so that the extra
+write latency is a maximum rather than a sum of wide-area round trips; and (iii) a placement model
+that chooses the Global Leader's domain and the lease set together, which lets the system move a
+lease instead of the leader when the workload shifts. We have not compared \praft{} experimentally
+with quorum leases or Bodega.
+
+%======================================================================
