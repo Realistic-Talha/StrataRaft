@@ -568,3 +568,36 @@ All 9 servers are killed at once (workload A, 1,000 keys) and restarted 1 s late
   it cannot know about.
 * **Mencius is not included** (no restart from disk; Section 1.5).
 
+### 5.4 Bugs found by these tests
+Building durability and online placement exposed several bugs, all fixed:
+* **Raft stale reads after a full crash.** The checker found 2 stale reads. A new Raft leader answered
+  reads before committing an entry of its own term, so its commit index could still be behind the old
+  leader's. Fixed by gating reads on the leader's first entry (`termStart`), as the Raft paper
+  prescribes.
+* **Split votes after a domain restart** (about 6 s outage). A candidate kept its stale leader hint and
+  refused votes. Fixed by clearing the hint when the term changes.
+* **A crash (index underflow)** when a DL's own log was truncated by a new GL. Its per-follower
+  replication index ran past the end of its log.
+* **Reads stuck at a new LeaseRaft GL** on intents left over from when it was a lease holder.
+* **LeaseRaft clients kept retrying a dead Domain Leader.** They now move to another server of their own
+  site after a timeout.
+* **Raft election livelock (3 s without a leader).** Found when the Raft-family baselines were added.
+  A server reset its election timer whenever it saw a higher term, even when it refused the vote. Raft
+  only allows that reset when the server grants a vote, hears from the leader or starts an election
+  (§5.2). After the Beijing leader died, servers in the other cities, whose logs were too stale to win,
+  kept starting elections, and each one silenced the two Beijing servers that could have won. With the
+    fix, every Raft-family protocol recovers from a leader failure in 0.6 s.
+* **A second election after a failover** (found by investigating one slow Raft recovery). In 3 of 7
+  repeated leader-failure runs, a server that had not yet heard from the newly elected leader timed out
+  and started a higher term. That forced the new leader to step down and win again, costing about 0.4 s.
+  Fixed with **Pre-Vote** (Raft thesis §9.6, as in etcd): before raising its term, a server asks whether
+  it could win, and servers that have recently heard from a leader, or whose logs are newer, refuse.
+    Since then every failure we logged causes one election. The exception was one GeoLM run, whose
+  cause we have not found; elections are now logged.
+
+  The slow recovery that started this investigation was a separate effect. In one run, Raft's
+  throughput stayed at about a quarter of normal for about 6 s after the failover, with writes taking
+  about 100 ms even at the leader. It did not recur in 6 repeats with the same leader placement, or in
+  any later run, so we attribute it to a transient host disturbance. Since then every failure row is the
+  median of 3 runs.
+
