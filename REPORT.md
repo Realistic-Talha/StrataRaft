@@ -118,3 +118,19 @@ transport and storage layers:
   In LeaseRaft, the old GL also hands over its lease table, so the new GL need not wait for old leases
   to expire. If the transfer does not finish within 2 s, the GL stays leader.
 
+### 1.3 Durability and crash recovery
+`internal/storage`.
+* Each server has a write-ahead log of CRC-checked records (entries, plus truncation markers when a
+  new leader overwrites a suffix). A torn record at the end, from a crash in mid-write, is cut off on
+  recovery.
+* Terms and votes are kept in a separate file, replaced atomically (write temp, fsync, rename).
+* **Group commit.** The server processes a batch of up to 128 messages, appends to the log, and
+  fsyncs once. Only then does it release the messages that promise something about its disk state:
+  acknowledgements, votes, client replies, receipt notices.
+* As the Raft thesis allows (§10.2.1), a leader sends new entries to followers *before* its own
+  fsync, but counts itself in a majority only up to its durable index.
+* A restarted server replays its log, rejoins as a follower and is brought up to date by its leader
+  (with the usual conflict-term back-off).
+* Disk: data goes to the laptop's NVMe SSD (fsync median 0.98 ms, P99 2.7 ms). We measured the HDD at
+  33 ms per fsync, which is unusable for consensus.
+
